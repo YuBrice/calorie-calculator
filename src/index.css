@@ -1,0 +1,61 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg-app: #f8fafc;
+  --bg-card: #ffffff;
+  --bg-muted: #f1f5f9;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --border-subtle: #e2e8f0;
+  --accent-primary: #10b981;
+  --accent-primary-hover: #059669;
+  color-scheme: light;
+}
+
+.dark {
+  --bg-app: #090d16;
+  --bg-card: #111827;
+  --bg-muted: #1e293b;
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --border-subtle: #1f2937;
+  --accent-primary: #34d399;
+  --accent-primary-hover: #10b981;
+  color-scheme: dark;
+}
+
+@layer base {
+  html {
+    font-family:
+      'Inter',
+      'Noto Sans TC',
+      'PingFang TC',
+      'Microsoft JhengHei',
+      system-ui,
+      -apple-system,
+      sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: var(--bg-app);
+    color: var(--text-primary);
+    transition:
+      background-color 200ms ease,
+      color 200ms ease;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    transition:
+      background-color 150ms ease,
+      border-color 150ms ease,
+      color 150ms ease,
+      box-shadow 150ms ease;
+  }
+}
