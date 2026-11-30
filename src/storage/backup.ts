@@ -1,3 +1,4 @@
+import { isValidBirthDateString } from '../domain';
 import {
   STORAGE_SCHEMA_VERSION,
   type ActivityLevel,
@@ -93,6 +94,9 @@ function isValidUserProfile(value: unknown): value is UserProfile {
     typeof value.name === 'string' &&
     isOneOf(value.sex, VALID_SEXES) &&
     isPositiveNumber(value.age) &&
+    (value.birthDate === undefined ||
+      (typeof value.birthDate === 'string' &&
+        isValidBirthDateString(value.birthDate))) &&
     isPositiveNumber(value.heightCm) &&
     isPositiveNumber(value.weightKg) &&
     isOneOf(value.activityLevel, VALID_ACTIVITY_LEVELS) &&

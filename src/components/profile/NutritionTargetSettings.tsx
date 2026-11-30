@@ -1,5 +1,6 @@
 import {
   AlertTriangle,
+  Cake,
   CheckCircle2,
   Download,
   Monitor,
@@ -11,6 +12,7 @@ import {
 import {
   useEffect,
   useId,
+  useMemo,
   useRef,
   useState,
   type ChangeEvent,
@@ -20,7 +22,15 @@ import {
   GOAL_TYPE_OPTIONS,
   MACRO_PRESETS,
 } from '../../data';
-import { getTodayDateString } from '../../domain';
+import {
+  MAX_PROFILE_AGE,
+  MIN_PROFILE_AGE,
+  calculateAgeFromBirthDate,
+  getTodayDateString,
+  isValidBirthDateString,
+  shiftDate,
+  type NextBirthdayInfo,
+} from '../../domain';
 import { NumericInput } from '../common/NumericInput';
 import type {
   ResolvedTheme,
@@ -37,6 +47,8 @@ import type {
 interface NutritionTargetSettingsProps {
   profile: UserProfile;
   targets: NutritionTargets;
+  todayDate: string;
+  birthdayInfo: NextBirthdayInfo | null;
   themePreference: ThemePreference;
   systemTheme: ResolvedTheme;
   onSetThemePreference: (preference: ThemePreference) => void;
@@ -51,9 +63,40 @@ interface NutritionTargetSettingsProps {
   onResetAllData: () => void;
 }
 
+function isLeapYear(year: number): boolean {
+  return (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+}
+
+function formatYmd(year: number, month: number, day: number): string {
+  return `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
+function getBirthDateBounds(todayDate: string): { min: string; max: string } {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(todayDate);
+  if (!match) {
+    return { min: '1900-01-01', max: todayDate };
+  }
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+
+  const maxYear = year - MIN_PROFILE_AGE;
+  const maxDay = month === 2 && day === 29 && !isLeapYear(maxYear) ? 28 : day;
+  const max = formatYmd(maxYear, month, maxDay);
+
+  const minThresholdYear = year - MAX_PROFILE_AGE - 1;
+  const minThresholdDay =
+    month === 2 && day === 29 && !isLeapYear(minThresholdYear) ? 28 : day;
+  const min = shiftDate(formatYmd(minThresholdYear, month, minThresholdDay), 1);
+
+  return { min, max };
+}
+
 export function NutritionTargetSettings({
   profile,
   targets,
+  todayDate,
+  birthdayInfo,
   themePreference,
   systemTheme,
   onSetThemePreference,
@@ -67,11 +110,31 @@ export function NutritionTargetSettings({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const resetDialogRef = useRef<HTMLDialogElement>(null);
   const resetTitleId = useId();
+  const ageAutoHintId = useId();
+  const birthDateHintId = useId();
+  const birthDateErrorId = useId();
   const [isResetDialogOpen, setIsResetDialogOpen] = useState(false);
+  const [birthDateDraft, setBirthDateDraft] = useState(
+    () => profile.birthDate ?? '',
+  );
+  const [prevBirthDate, setPrevBirthDate] = useState(profile.birthDate);
+  const [birthDateError, setBirthDateError] = useState<string | null>(null);
   const [backupFeedback, setBackupFeedback] = useState<{
     type: 'success' | 'error';
     message: string;
   } | null>(null);
+
+  if (profile.birthDate !== prevBirthDate) {
+    setPrevBirthDate(profile.birthDate);
+    setBirthDateDraft(profile.birthDate ?? '');
+    setBirthDateError(null);
+  }
+
+  const hasBirthDate = Boolean(profile.birthDate);
+  const birthDateBounds = useMemo(
+    () => getBirthDateBounds(todayDate),
+    [todayDate],
+  );
 
   const proteinPerKg =
     profile.weightKg > 0
@@ -131,6 +194,7 @@ export function NutritionTargetSettings({
     try {
       const content = await file.text();
       onImportBackup(content);
+      setBirthDateError(null);
       setBackupFeedback({
         type: 'success',
         message: `已成功匯入備份「${file.name}」，所有飲食紀錄與設定已還原。`,
@@ -147,11 +211,54 @@ export function NutritionTargetSettings({
 
   const handleConfirmReset = () => {
     onResetAllData();
+    setBirthDateDraft('');
+    setBirthDateError(null);
     setIsResetDialogOpen(false);
     setBackupFeedback({
       type: 'success',
       message: '已重置所有飲食紀錄、自訂食物與個人設定為預設值。',
     });
+  };
+
+  const handleBirthDateChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const nextVal = event.target.value;
+    setBirthDateDraft(nextVal);
+
+    const trimmed = nextVal.trim();
+    if (!trimmed) {
+      setBirthDateError(null);
+      if (profile.birthDate !== undefined) {
+        onUpdateProfile({ birthDate: undefined });
+      }
+      return;
+    }
+
+    if (!isValidBirthDateString(trimmed, todayDate)) {
+      setBirthDateError('請輸入有效的出生日期（不可晚於今日）。');
+      return;
+    }
+
+    const computedAge = calculateAgeFromBirthDate(trimmed, todayDate);
+    if (computedAge === null) {
+      setBirthDateError('請輸入有效的出生日期（不可晚於今日）。');
+      return;
+    }
+
+    if (computedAge < MIN_PROFILE_AGE || computedAge > MAX_PROFILE_AGE) {
+      setBirthDateError(
+        `出生日期換算年齡為 ${computedAge} 歲，需介於 ${MIN_PROFILE_AGE} 至 ${MAX_PROFILE_AGE} 歲之間。`,
+      );
+      return;
+    }
+
+    setBirthDateError(null);
+    onUpdateProfile({ birthDate: trimmed });
+  };
+
+  const handleClearBirthDate = () => {
+    setBirthDateDraft('');
+    setBirthDateError(null);
+    onUpdateProfile({ birthDate: undefined });
   };
 
   return (
@@ -225,22 +332,48 @@ export function NutritionTargetSettings({
           </fieldset>
 
           <div>
-            <label
-              htmlFor="profile-age"
-              className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300"
-            >
-              年齡 (歲)
-            </label>
-            <NumericInput
-              id="profile-age"
-              name="profileAge"
-              min={10}
-              max={100}
-              step={1}
-              value={profile.age}
-              onCommit={(age) => onUpdateProfile({ age })}
-              className="min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-base tabular-nums sm:text-sm dark:border-slate-700 dark:bg-slate-800"
-            />
+            <div className="mb-1 flex items-center justify-between gap-1.5">
+              <label
+                htmlFor="profile-age"
+                className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
+              >
+                年齡 (歲)
+              </label>
+              {hasBirthDate && (
+                <span className="inline-flex items-center rounded-md bg-emerald-100 px-1.5 py-0.5 text-[11px] font-semibold text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300">
+                  生日自動計算
+                </span>
+              )}
+            </div>
+            {hasBirthDate ? (
+              <input
+                id="profile-age"
+                name="profileAge"
+                type="text"
+                inputMode="numeric"
+                readOnly
+                aria-readonly="true"
+                aria-describedby={ageAutoHintId}
+                value={String(profile.age)}
+                className="min-h-11 w-full cursor-default rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-2 text-base font-semibold text-slate-900 tabular-nums sm:text-sm dark:border-emerald-800/70 dark:bg-emerald-950/30 dark:text-slate-100"
+              />
+            ) : (
+              <NumericInput
+                id="profile-age"
+                name="profileAge"
+                min={MIN_PROFILE_AGE}
+                max={MAX_PROFILE_AGE}
+                step={1}
+                value={profile.age}
+                onCommit={(age) => onUpdateProfile({ age })}
+                className="min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-base tabular-nums sm:text-sm dark:border-slate-700 dark:bg-slate-800"
+              />
+            )}
+            {hasBirthDate && (
+              <span id={ageAutoHintId} className="sr-only">
+                已設定出生日期，年齡將依生日自動更新
+              </span>
+            )}
           </div>
 
           <div>
@@ -280,6 +413,107 @@ export function NutritionTargetSettings({
               className="min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-base tabular-nums sm:text-sm dark:border-slate-700 dark:bg-slate-800"
             />
           </div>
+        </div>
+
+        {/* Birthday Auto Age Sub-panel */}
+        <div className="mt-5 rounded-2xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-800/40">
+          <div className="flex items-center gap-2">
+            <Cake
+              className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400"
+              aria-hidden="true"
+            />
+            <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+              生日自動更新年齡
+            </h3>
+          </div>
+
+          <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div className="flex-1">
+              <label
+                htmlFor="profile-birthdate"
+                className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300"
+              >
+                出生日期（設定後於每年生日自動加歲）
+              </label>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <input
+                  id="profile-birthdate"
+                  name="profileBirthDate"
+                  type="date"
+                  autoComplete="bday"
+                  min={birthDateBounds.min}
+                  max={birthDateBounds.max}
+                  value={birthDateDraft}
+                  onChange={handleBirthDateChange}
+                  aria-invalid={birthDateError ? 'true' : 'false'}
+                  aria-describedby={
+                    birthDateError ? birthDateErrorId : birthDateHintId
+                  }
+                  className={`min-h-11 w-full rounded-xl border bg-white px-3 py-2 text-base font-medium text-slate-900 sm:w-auto sm:min-w-52 sm:text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 dark:bg-slate-800 dark:text-slate-100 dark:focus-visible:outline-emerald-400 ${
+                    birthDateError
+                      ? 'border-rose-400 dark:border-rose-500'
+                      : 'border-slate-200 dark:border-slate-700'
+                  }`}
+                />
+                {hasBirthDate && (
+                  <button
+                    type="button"
+                    onClick={handleClearBirthDate}
+                    className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 dark:focus-visible:outline-emerald-400"
+                  >
+                    清除生日（改為手動輸入）
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {birthDateError && (
+            <div
+              id={birthDateErrorId}
+              role="alert"
+              className="mt-3 flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-800 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-300"
+            >
+              <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>{birthDateError}</span>
+            </div>
+          )}
+
+          {hasBirthDate && birthdayInfo ? (
+            birthdayInfo.isBirthdayToday ? (
+              <div
+                id={birthDateHintId}
+                className="mt-3 flex items-start gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs font-semibold leading-relaxed text-amber-950 dark:border-amber-700/70 dark:bg-amber-950/50 dark:text-amber-200"
+              >
+                <Cake className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>
+                  {`生日快樂！今日已自動更新為 ${profile.age} 歲，並同步重新計算 BMR／TDEE。`}
+                </span>
+              </div>
+            ) : (
+              <div
+                id={birthDateHintId}
+                className="mt-3 flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50/80 px-3.5 py-2.5 text-xs font-medium leading-relaxed text-emerald-900 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-200"
+              >
+                <CheckCircle2
+                  className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-400"
+                  aria-hidden="true"
+                />
+                <span>
+                  {`已啟用自動加歲：將於 ${birthdayInfo.nextBirthdayDate}（還有 ${birthdayInfo.daysUntil} 天）自動更新為 ${birthdayInfo.upcomingAge} 歲。`}
+                  {birthdayInfo.usesNonLeapFallback &&
+                    '（2 月 29 日出生者於非閏年將於 3 月 1 日自動加歲。）'}
+                </span>
+              </div>
+            )
+          ) : (
+            <p
+              id={birthDateHintId}
+              className="mt-2.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400"
+            >
+              設定出生日期後，系統將於每年生日自動為您加歲並同步重新計算 BMR 與 TDEE；未設定時可直接手動輸入年齡。
+            </p>
+          )}
         </div>
 
         {/* Activity Level Cards */}

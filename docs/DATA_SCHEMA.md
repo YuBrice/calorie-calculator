@@ -39,6 +39,7 @@ export interface AppPersistedState {
 | `name` | `string` | 是 | 使用者顯示名稱 |
 | `sex` | `'male' \| 'female'` | 是 | 生理性別，決定 Mifflin-St Jeor BMR 常數（`+5` 或 `-161`）與安全熱量下限 |
 | `age` | `number` | 是 | 年齡（歲） |
+| `birthDate` | `string` | 否 | 選填之本機出生日期，格式為 `YYYY-MM-DD`；設定後於每年生日自動更新 `age` |
 | `heightCm` | `number` | 是 | 身高（公分） |
 | `weightKg` | `number` | 是 | 體重（公斤） |
 | `activityLevel` | `'sedentary' \| 'light' \| 'moderate' \| 'active' \| 'very_active'` | 是 | 日常活動量等級 |

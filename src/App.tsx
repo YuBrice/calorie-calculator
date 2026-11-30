@@ -29,6 +29,7 @@ export function App() {
         targets={tracker.targets}
         theme={theme}
         themePreference={preference}
+        isBirthdayToday={tracker.birthdayInfo?.isBirthdayToday ?? false}
         onToggleTheme={toggleTheme}
       />
 
@@ -83,6 +84,8 @@ export function App() {
           <NutritionTargetSettings
             profile={tracker.profile}
             targets={tracker.targets}
+            todayDate={tracker.todayDate}
+            birthdayInfo={tracker.birthdayInfo}
             themePreference={preference}
             systemTheme={systemTheme}
             onSetThemePreference={setThemePreference}

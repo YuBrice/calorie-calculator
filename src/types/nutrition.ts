@@ -38,6 +38,7 @@ export interface UserProfile {
   name: string;
   sex: Sex;
   age: number;
+  birthDate?: string; // Optional local YYYY-MM-DD birth date; when set, age auto-updates on birthdays
   heightCm: number;
   weightKg: number;
   activityLevel: ActivityLevel;

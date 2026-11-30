@@ -31,6 +31,37 @@ describe('calculateBmr (Mifflin-St Jeor)', () => {
       }),
     ).toBe(1259);
   });
+
+  it('uses birthDate effective age on referenceDate when birthDate is provided', () => {
+    // Base without age: 10 * 65 + 6.25 * 170 + 5 = 1717.5
+    // Age 29 (before birthday 2026-11-29): 1717.5 - 145 = 1572.5 -> 1573
+    expect(
+      calculateBmr(
+        {
+          sex: 'male',
+          weightKg: 65,
+          heightCm: 170,
+          age: 99,
+          birthDate: '1996-11-30',
+        },
+        '2026-11-29',
+      ),
+    ).toBe(1573);
+
+    // Age 30 (on birthday 2026-11-30): 1717.5 - 150 = 1567.5 -> 1568
+    expect(
+      calculateBmr(
+        {
+          sex: 'male',
+          weightKg: 65,
+          heightCm: 170,
+          age: 29,
+          birthDate: '1996-11-30',
+        },
+        '2026-11-30',
+      ),
+    ).toBe(1568);
+  });
 });
 
 describe('calculateTdee', () => {
@@ -144,5 +175,26 @@ describe('calculateNutritionTargets', () => {
     });
     expect(fallbackCustom.dailyCalories).toBe(fallbackCustom.tdee);
     expect(fallbackCustom.dailyAdjustment).toBe(0);
+  });
+
+  it('recomputes BMR, TDEE, and daily targets across birthday using referenceDate', () => {
+    const profile: UserProfile = {
+      ...DEFAULT_USER_PROFILE,
+      sex: 'male',
+      age: 29,
+      birthDate: '1996-11-30',
+      heightCm: 170,
+      weightKg: 65,
+      activityLevel: 'moderate',
+      goalType: 'maintain',
+    };
+
+    const beforeBirthday = calculateNutritionTargets(profile, '2026-11-29');
+    const onBirthday = calculateNutritionTargets(profile, '2026-11-30');
+
+    expect(beforeBirthday.bmr).toBe(1573);
+    expect(onBirthday.bmr).toBe(1568);
+    expect(onBirthday.tdee).toBe(Math.round(1568 * 1.55));
+    expect(onBirthday.dailyCalories).toBe(onBirthday.tdee);
   });
 });

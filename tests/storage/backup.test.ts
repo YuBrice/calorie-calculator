@@ -54,6 +54,46 @@ describe('backup export & import validation', () => {
     const json = exportAppStateJson(state);
     const parsed = parseImportedAppState(json);
     expect(parsed).toEqual(state);
+    expect(parsed.profile.birthDate).toBeUndefined();
+  });
+
+  it('round-trips AppPersistedState when profile.birthDate is set', () => {
+    const state = createSampleState();
+    const withBirthDate: AppPersistedState = {
+      ...state,
+      profile: {
+        ...state.profile,
+        birthDate: '1998-05-20',
+      },
+    };
+    const json = exportAppStateJson(withBirthDate);
+    const parsed = parseImportedAppState(json);
+    expect(parsed).toEqual(withBirthDate);
+    expect(parsed.profile.birthDate).toBe('1998-05-20');
+  });
+
+  it('rejects invalid or malformed profile.birthDate values', () => {
+    const state = createSampleState();
+    const invalidBirthDates: unknown[] = [
+      '2025-02-29',
+      '1998/05/20',
+      '1998-13-01',
+      '1899-12-31',
+      '',
+      19980520,
+      null,
+    ];
+
+    for (const badBirthDate of invalidBirthDates) {
+      expect(() =>
+        parseImportedAppState(
+          JSON.stringify({
+            ...state,
+            profile: { ...state.profile, birthDate: badBirthDate },
+          }),
+        ),
+      ).toThrow(/個人設定/);
+    }
   });
 
   it('rejects empty, malformed JSON, and non-object roots', () => {

@@ -4,6 +4,7 @@ import type {
   NutritionTargets,
   UserProfile,
 } from '../types';
+import { resolveEffectiveAge } from './age';
 import { calculateMacrosFromCalories, normalizeMacroRatios } from './macros';
 
 const ACTIVITY_MULTIPLIERS: Record<ActivityLevel, number> = {
@@ -31,10 +32,15 @@ const SAFETY_FLOOR_KCAL: Record<UserProfile['sex'], number> = {
  * Computes Basal Metabolic Rate (BMR) in kcal/day using the Mifflin-St Jeor equation.
  */
 export function calculateBmr(
-  profile: Pick<UserProfile, 'sex' | 'weightKg' | 'heightCm' | 'age'>,
+  profile: Pick<UserProfile, 'sex' | 'weightKg' | 'heightCm' | 'age' | 'birthDate'>,
+  referenceDate?: string,
 ): number {
+  const effectiveAge =
+    profile.birthDate !== undefined
+      ? resolveEffectiveAge(profile, referenceDate)
+      : profile.age;
   const base =
-    10 * profile.weightKg + 6.25 * profile.heightCm - 5 * profile.age;
+    10 * profile.weightKg + 6.25 * profile.heightCm - 5 * effectiveAge;
   const raw = profile.sex === 'male' ? base + 5 : base - 161;
   return Math.max(0, Math.round(raw));
 }
@@ -102,8 +108,9 @@ function buildRecommendationNote(
  */
 export function calculateNutritionTargets(
   profile: UserProfile,
+  referenceDate?: string,
 ): NutritionTargets {
-  const bmr = calculateBmr(profile);
+  const bmr = calculateBmr(profile, referenceDate);
   const tdee = calculateTdee(bmr, profile.activityLevel);
 
   let dailyCalories: number;

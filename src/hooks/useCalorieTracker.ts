@@ -9,11 +9,14 @@ import {
   calculateDailyProgress,
   calculateNutritionTargets,
   calculateWeeklySummary,
+  getNextBirthdayInfo,
   getTodayDateString,
   getWeekStartDate,
+  isValidBirthDateString,
   normalizeMacroRatios,
   scaleFoodNutrition,
   shiftDate,
+  syncProfileAgeWithBirthDate,
 } from '../domain';
 import {
   clearAppState,
@@ -72,36 +75,101 @@ export interface NewCustomFoodInput {
 }
 
 export function useCalorieTracker() {
-  const [state, setState] = useState<AppPersistedState>(() =>
-    loadAppState(DEFAULT_USER_PROFILE),
-  );
+  const [state, setState] = useState<AppPersistedState>(() => {
+    const loaded = loadAppState(DEFAULT_USER_PROFILE);
+    const initialToday = getTodayDateString();
+    const syncedProfile = syncProfileAgeWithBirthDate(
+      loaded.profile,
+      initialToday,
+    );
+    if (syncedProfile === loaded.profile) {
+      return loaded;
+    }
+    return {
+      ...loaded,
+      profile: syncedProfile,
+      updatedAt: new Date().toISOString(),
+    };
+  });
   const [todayDate, setTodayDate] = useState<string>(() => getTodayDateString());
   const [selectedDate, setSelectedDate] = useState<string>(() => getTodayDateString());
   const [selectedWeekStart, setSelectedWeekStart] = useState<string>(() =>
     getWeekStartDate(getTodayDateString()),
   );
 
-  // Keep todayDate fresh if user keeps the tab open past midnight.
+  // Keep todayDate fresh on tab focus, visibility return, or local midnight rollover.
   useEffect(() => {
+    const syncTodayDate = () => {
+      const current = getTodayDateString();
+      setTodayDate((prev) => (prev === current ? prev : current));
+    };
     const handleVisibility = () => {
       if (document.visibilityState === 'visible') {
-        const current = getTodayDateString();
-        setTodayDate((prev) => (prev === current ? prev : current));
+        syncTodayDate();
       }
     };
     document.addEventListener('visibilitychange', handleVisibility);
+    window.addEventListener('focus', syncTodayDate);
     return () => {
       document.removeEventListener('visibilitychange', handleVisibility);
+      window.removeEventListener('focus', syncTodayDate);
     };
   }, []);
+
+  useEffect(() => {
+    const now = new Date();
+    const nextMidnight = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      now.getDate() + 1,
+      0,
+      0,
+      1,
+      0,
+    );
+    const delayMs = Math.max(1000, nextMidnight.getTime() - now.getTime());
+    const timerId = window.setTimeout(() => {
+      const current = getTodayDateString();
+      setTodayDate((prev) => (prev === current ? prev : current));
+    }, delayMs);
+
+    return () => {
+      window.clearTimeout(timerId);
+    };
+  }, [todayDate]);
+
+  useEffect(() => {
+    setState((prev) => {
+      const syncedProfile = syncProfileAgeWithBirthDate(
+        prev.profile,
+        todayDate,
+      );
+      if (syncedProfile === prev.profile) {
+        return prev;
+      }
+      return {
+        ...prev,
+        profile: syncedProfile,
+        updatedAt: new Date().toISOString(),
+      };
+    });
+  }, [todayDate, state.profile.birthDate]);
 
   useEffect(() => {
     saveAppState(state);
   }, [state]);
 
   const targets = useMemo(
-    () => calculateNutritionTargets(state.profile),
-    [state.profile],
+    () => calculateNutritionTargets(state.profile, todayDate),
+    [state.profile, todayDate],
+  );
+
+  const birthdayInfo = useMemo(
+    () =>
+      state.profile.birthDate
+        ? getNextBirthdayInfo(state.profile.birthDate, todayDate)
+        : null,
+    [state.profile.birthDate, todayDate],
   );
 
   const dailyProgress = useMemo(
@@ -283,16 +351,32 @@ export function useCalorieTracker() {
     }));
   }, []);
 
-  const updateProfile = useCallback((patch: Partial<UserProfile>) => {
-    setState((prev) => ({
-      ...prev,
-      profile: {
-        ...prev.profile,
-        ...patch,
-      },
-      updatedAt: new Date().toISOString(),
-    }));
-  }, []);
+  const updateProfile = useCallback(
+    (patch: Partial<UserProfile>) => {
+      setState((prev) => {
+        const normalizedPatch: Partial<UserProfile> = { ...patch };
+        if ('birthDate' in normalizedPatch) {
+          const trimmed = normalizedPatch.birthDate?.trim();
+          normalizedPatch.birthDate = trimmed ? trimmed : undefined;
+        }
+        const mergedProfile: UserProfile = {
+          ...prev.profile,
+          ...normalizedPatch,
+        };
+        const nextProfile =
+          mergedProfile.birthDate !== undefined &&
+          isValidBirthDateString(mergedProfile.birthDate, todayDate)
+            ? syncProfileAgeWithBirthDate(mergedProfile, todayDate)
+            : mergedProfile;
+        return {
+          ...prev,
+          profile: nextProfile,
+          updatedAt: new Date().toISOString(),
+        };
+      });
+    },
+    [todayDate],
+  );
 
   const updateMacroRatios = useCallback(
     (nextRatios: MacroRatios, changedKey?: keyof MacroRatios) => {
@@ -334,14 +418,23 @@ export function useCalorieTracker() {
     [state],
   );
 
-  const importBackupJson = useCallback((json: string): AppPersistedState => {
-    const parsed = parseImportedAppState(json);
-    setState({
-      ...parsed,
-      updatedAt: new Date().toISOString(),
-    });
-    return parsed;
-  }, []);
+  const importBackupJson = useCallback(
+    (json: string): AppPersistedState => {
+      const parsed = parseImportedAppState(json);
+      const syncedProfile = syncProfileAgeWithBirthDate(
+        parsed.profile,
+        todayDate,
+      );
+      const nextState: AppPersistedState = {
+        ...parsed,
+        profile: syncedProfile,
+        updatedAt: new Date().toISOString(),
+      };
+      setState(nextState);
+      return nextState;
+    },
+    [todayDate],
+  );
 
   const resetAllData = useCallback(() => {
     clearAppState();
@@ -360,6 +453,7 @@ export function useCalorieTracker() {
     customFoods: state.customFoods,
     allFoods,
     targets,
+    birthdayInfo,
     todayDate,
     selectedDate,
     setSelectedDate,

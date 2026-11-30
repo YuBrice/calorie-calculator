@@ -7,6 +7,7 @@ interface HeaderProps {
   targets: NutritionTargets;
   theme: ResolvedTheme;
   themePreference: ThemePreference;
+  isBirthdayToday?: boolean;
   onToggleTheme: () => void;
 }
 
@@ -15,6 +16,7 @@ export function Header({
   targets,
   theme,
   themePreference,
+  isBirthdayToday = false,
   onToggleTheme,
 }: HeaderProps) {
   const isDark = theme === 'dark';
@@ -40,9 +42,16 @@ export function Header({
             <h1 className="truncate text-base font-bold tracking-tight text-slate-900 sm:text-lg dark:text-slate-50">
               個人熱量與營養計算器
             </h1>
-            <p className="truncate text-xs text-slate-600 dark:text-slate-400">
-              {profileName.trim() ? `${profileName.trim()} 的飲食管理` : '每日飲食與體態追蹤'}
-            </p>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <p className="truncate text-xs text-slate-600 dark:text-slate-400">
+                {profileName.trim() ? `${profileName.trim()} 的飲食管理` : '每日飲食與體態追蹤'}
+              </p>
+              {isBirthdayToday && (
+                <span className="inline-flex shrink-0 items-center rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-900 dark:border-amber-700/70 dark:bg-amber-950/60 dark:text-amber-200">
+                  🎂 生日快樂
+                </span>
+              )}
+            </div>
           </div>
         </div>
 
