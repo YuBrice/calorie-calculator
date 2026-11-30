@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { DailyProgressCard } from './components/dashboard/DailyProgressCard';
 import { MealLogger } from './components/dashboard/MealLogger';
 import { Header } from './components/layout/Header';
@@ -8,9 +8,19 @@ import { WeeklyBalanceView } from './components/weekly/WeeklyBalanceView';
 import { getWeekStartDate } from './domain';
 import { useCalorieTracker } from './hooks/useCalorieTracker';
 import { useTheme } from './hooks/useTheme';
+import {
+  clearAiSettings,
+  loadAiSettings,
+  saveAiSettings,
+} from './storage';
+import type { AiSettings } from './types';
 
 export function App() {
   const [activeView, setActiveView] = useState<AppView>('daily');
+  const [aiSettings, setAiSettings] = useState<AiSettings>(() =>
+    loadAiSettings(),
+  );
+  const [highlightAiSettings, setHighlightAiSettings] = useState(false);
   const {
     theme,
     preference,
@@ -21,6 +31,36 @@ export function App() {
   const tracker = useCalorieTracker();
 
   const currentWeekStart = getWeekStartDate(tracker.todayDate);
+
+  useEffect(() => {
+    if (!highlightAiSettings) return;
+    const timerId = window.setTimeout(() => {
+      setHighlightAiSettings(false);
+    }, 2500);
+    return () => window.clearTimeout(timerId);
+  }, [highlightAiSettings]);
+
+  const handleSelectView = (view: AppView) => {
+    setActiveView(view);
+    if (view !== 'settings') {
+      setHighlightAiSettings(false);
+    }
+  };
+
+  const handleSaveAiSettings = (next: AiSettings) => {
+    saveAiSettings(next);
+    setAiSettings(loadAiSettings());
+  };
+
+  const handleClearAiSettings = () => {
+    clearAiSettings();
+    setAiSettings(loadAiSettings());
+  };
+
+  const handleOpenAiSettings = () => {
+    setActiveView('settings');
+    setHighlightAiSettings(true);
+  };
 
   return (
     <div className="min-h-screen bg-[var(--bg-app)] text-[var(--text-primary)]">
@@ -33,7 +73,7 @@ export function App() {
         onToggleTheme={toggleTheme}
       />
 
-      <Navigation activeView={activeView} onSelectView={setActiveView} />
+      <Navigation activeView={activeView} onSelectView={handleSelectView} />
 
       <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
         {activeView === 'daily' && (
@@ -54,6 +94,9 @@ export function App() {
               allFoods={tracker.allFoods}
               customFoods={tracker.customFoods}
               yesterdayEntryCount={tracker.yesterdayEntryCount}
+              dailyProgress={tracker.dailyProgress}
+              aiSettings={aiSettings}
+              onOpenAiSettings={handleOpenAiSettings}
               onAddMealEntry={tracker.addMealEntry}
               onUpdateMealEntryServings={tracker.updateMealEntryServings}
               onDeleteMealEntry={tracker.deleteMealEntry}
@@ -75,7 +118,7 @@ export function App() {
             onCurrentWeek={tracker.goToCurrentWeek}
             onJumpToDay={(date) => {
               tracker.setSelectedDate(date);
-              setActiveView('daily');
+              handleSelectView('daily');
             }}
           />
         )}
@@ -88,6 +131,8 @@ export function App() {
             birthdayInfo={tracker.birthdayInfo}
             themePreference={preference}
             systemTheme={systemTheme}
+            aiSettings={aiSettings}
+            highlightAiSettings={highlightAiSettings}
             onSetThemePreference={setThemePreference}
             onUpdateProfile={tracker.updateProfile}
             onUpdateMacroRatios={tracker.updateMacroRatios}
@@ -95,6 +140,8 @@ export function App() {
             onExportBackup={tracker.exportBackupJson}
             onImportBackup={tracker.importBackupJson}
             onResetAllData={tracker.resetAllData}
+            onSaveAiSettings={handleSaveAiSettings}
+            onClearAiSettings={handleClearAiSettings}
           />
         )}
       </main>

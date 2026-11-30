@@ -37,12 +37,14 @@ import type {
   ThemePreference,
 } from '../../hooks/useTheme';
 import type {
+  AiSettings,
   MacroPresetId,
   MacroRatios,
   NutritionTargets,
   Sex,
   UserProfile,
 } from '../../types';
+import { AiSettingsCard } from './AiSettingsCard';
 
 interface NutritionTargetSettingsProps {
   profile: UserProfile;
@@ -51,6 +53,8 @@ interface NutritionTargetSettingsProps {
   birthdayInfo: NextBirthdayInfo | null;
   themePreference: ThemePreference;
   systemTheme: ResolvedTheme;
+  aiSettings: AiSettings;
+  highlightAiSettings?: boolean;
   onSetThemePreference: (preference: ThemePreference) => void;
   onUpdateProfile: (patch: Partial<UserProfile>) => void;
   onUpdateMacroRatios: (
@@ -61,6 +65,8 @@ interface NutritionTargetSettingsProps {
   onExportBackup: () => string;
   onImportBackup: (json: string) => void;
   onResetAllData: () => void;
+  onSaveAiSettings: (next: AiSettings) => void;
+  onClearAiSettings: () => void;
 }
 
 function isLeapYear(year: number): boolean {
@@ -99,6 +105,8 @@ export function NutritionTargetSettings({
   birthdayInfo,
   themePreference,
   systemTheme,
+  aiSettings,
+  highlightAiSettings = false,
   onSetThemePreference,
   onUpdateProfile,
   onUpdateMacroRatios,
@@ -106,6 +114,8 @@ export function NutritionTargetSettings({
   onExportBackup,
   onImportBackup,
   onResetAllData,
+  onSaveAiSettings,
+  onClearAiSettings,
 }: NutritionTargetSettingsProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const resetDialogRef = useRef<HTMLDialogElement>(null);
@@ -928,7 +938,15 @@ export function NutritionTargetSettings({
         </div>
       </section>
 
-      {/* Section 3: Theme Preference & Data Backup */}
+      {/* Section 3: AI Vision Settings */}
+      <AiSettingsCard
+        aiSettings={aiSettings}
+        highlightOnMount={highlightAiSettings}
+        onSaveAiSettings={onSaveAiSettings}
+        onClearAiSettings={onClearAiSettings}
+      />
+
+      {/* Section 4: Theme Preference & Data Backup */}
       <section
         aria-labelledby="data-backup-heading"
         className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-6 dark:border-slate-800 dark:bg-slate-900"

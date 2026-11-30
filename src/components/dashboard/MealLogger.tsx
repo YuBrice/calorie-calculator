@@ -1,5 +1,6 @@
 import {
   BookPlus,
+  Camera,
   Coffee,
   Copy,
   Cookie,
@@ -18,9 +19,17 @@ import type {
   NewCustomFoodInput,
   NewMealEntryInput,
 } from '../../hooks/useCalorieTracker';
-import type { FoodCategory, FoodItem, MealEntry, MealType } from '../../types';
+import type {
+  AiSettings,
+  DailyProgress,
+  FoodCategory,
+  FoodItem,
+  MealEntry,
+  MealType,
+} from '../../types';
 import { CoarseEstimatorModal } from './CoarseEstimatorModal';
 import { CustomFoodForm } from './CustomFoodForm';
+import { PhotoFoodModal } from './PhotoFoodModal';
 
 interface MealLoggerProps {
   selectedDate: string;
@@ -28,6 +37,9 @@ interface MealLoggerProps {
   allFoods: FoodItem[];
   customFoods: FoodItem[];
   yesterdayEntryCount: number;
+  dailyProgress: DailyProgress;
+  aiSettings: AiSettings;
+  onOpenAiSettings: () => void;
   onAddMealEntry: (entry: NewMealEntryInput) => void;
   onUpdateMealEntryServings: (entryId: string, nextServings: number) => void;
   onDeleteMealEntry: (entryId: string) => void;
@@ -68,6 +80,9 @@ export function MealLogger({
   allFoods,
   customFoods,
   yesterdayEntryCount,
+  dailyProgress,
+  aiSettings,
+  onOpenAiSettings,
   onAddMealEntry,
   onUpdateMealEntryServings,
   onDeleteMealEntry,
@@ -82,6 +97,7 @@ export function MealLogger({
   const [selectedCategory, setSelectedCategory] = useState<'all' | FoodCategory>('all');
   const [selectedFoodId, setSelectedFoodId] = useState<string>(allFoods[0]?.id ?? '');
   const [servings, setServings] = useState<number>(1);
+  const [isPhotoModalOpen, setIsPhotoModalOpen] = useState(false);
   const [isCoarseModalOpen, setIsCoarseModalOpen] = useState(false);
   const [showCustomForm, setShowCustomForm] = useState(false);
   const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
@@ -174,11 +190,20 @@ export function MealLogger({
               記錄飲食餐點
             </h2>
             <p className="text-xs text-slate-600 dark:text-slate-400">
-              挑選餐別與食物份數，或用「營養粗估」快速記下外食
+              挑選餐別與食物份數，或用「拍照辨識」、「營養粗估」快速記下外食
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setIsPhotoModalOpen(true)}
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-sm font-semibold text-white shadow-xs hover:bg-emerald-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
+            >
+              <Camera className="h-4 w-4" aria-hidden="true" />
+              <span>拍照辨識</span>
+            </button>
+
             <button
               type="button"
               onClick={() => setIsCoarseModalOpen(true)}
@@ -612,6 +637,23 @@ export function MealLogger({
           </div>
         )}
       </section>
+
+      <PhotoFoodModal
+        isOpen={isPhotoModalOpen}
+        selectedDate={selectedDate}
+        initialMealType={selectedMealType}
+        dailyProgress={dailyProgress}
+        aiSettings={aiSettings}
+        onClose={() => setIsPhotoModalOpen(false)}
+        onOpenAiSettings={onOpenAiSettings}
+        onAddMealEntry={(entry) => {
+          onAddMealEntry(entry);
+          setFeedbackMessage(
+            `已加入「${entry.name}」(${entry.calories} kcal) 至${MEAL_TYPE_OPTIONS.find((m) => m.id === entry.mealType)?.label ?? '餐點'}。`,
+          );
+        }}
+        onAddCustomFood={onAddCustomFood}
+      />
 
       <CoarseEstimatorModal
         isOpen={isCoarseModalOpen}
