@@ -7,7 +7,15 @@
 ## [Unreleased]
 
 ### 新增（Added）
-- 規劃後續版本迭代項目（詳見 `docs/PROJECT_MANAGEMENT.md`）。
+- **完整免費 CI/CD 自動化管線**：
+  - 升級 `.github/workflows/ci.yml` 為多階段流水線（`quality` 覆蓋率檢查、`security` 依賴安全稽核、`build-and-smoke` 產物驗證與 Artifact 上傳）。
+  - 新增 `.github/workflows/cd-verify.yml`（`CD Verify`），於 Cloudflare Pages 部署成功後自動觸發 `smoke-live` 線上煙霧測試。
+  - 新增 `.github/workflows/release.yml`，推送 `v*.*.*` SemVer 標籤時自動驗證建置、打包 `dist/` 並建立 GitHub Release。
+  - 新增 `scripts/smoke-check.mjs`（支援本機 `--local` 與線上 `--url` 驗證首頁、靜態資源與 `/weekly` SPA fallback）以及 `npm run test:coverage`、`npm run smoke:dist`、`npm run check` 指令。
+  - 新增 `.github/dependabot.yml`、繁體中文 PR 範本（`.github/PULL_REQUEST_TEMPLATE.md`）與 Issue 範本（`.github/ISSUE_TEMPLATE/`）。
+- **文件補齊與更新**：
+  - 新增 [docs/CICD.md](./docs/CICD.md)，說明完整 CI/CD 流程圖、分支保護規則、Cloudflare Pages 快速回滾與排錯指南。
+  - 更新 `README.md` 與 `docs/DEPLOYMENT.md`，加入 CI 徽章、正式站網址（`https://calorie-calculator-6pe.pages.dev`）、新驗證腳本與回滾說明。
 
 ---
 

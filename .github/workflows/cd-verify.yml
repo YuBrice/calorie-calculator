@@ -1,0 +1,53 @@
+name: CD Verify
+
+on:
+  deployment_status:
+  workflow_dispatch:
+    inputs:
+      target_url:
+        description: 'Target deployment URL to verify'
+        required: false
+        default: 'https://calorie-calculator-6pe.pages.dev'
+        type: string
+
+permissions:
+  contents: read
+  deployments: read
+
+jobs:
+  smoke-live:
+    name: Live Deployment Smoke Check
+    if: github.event_name == 'workflow_dispatch' || github.event.deployment_status.state == 'success'
+    runs-on: ubuntu-latest
+    env:
+      TARGET_URL: ${{ inputs.target_url || github.event.deployment_status.target_url || github.event.deployment_status.environment_url || 'https://calorie-calculator-6pe.pages.dev' }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Run live smoke check
+        id: smoke
+        run: |
+          node scripts/smoke-check.mjs --url "$TARGET_URL" | tee smoke-output.txt
+
+      - name: Write verification summary
+        if: always()
+        run: |
+          {
+            echo "### Cloudflare Pages Smoke Verification"
+            echo ""
+            echo "- **Target URL**: $TARGET_URL"
+            echo "- **Outcome**: ${{ steps.smoke.outcome }}"
+            echo ""
+            if [ -f smoke-output.txt ]; then
+              echo '```'
+              cat smoke-output.txt
+              echo '```'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

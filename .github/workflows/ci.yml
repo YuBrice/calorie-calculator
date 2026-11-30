@@ -5,9 +5,18 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
 
 jobs:
-  verify:
+  quality:
+    name: Lint, Typecheck & Coverage
     runs-on: ubuntu-latest
 
     steps:
@@ -29,8 +38,91 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
-      - name: Test
-        run: npm test
+      - name: Test with coverage
+        run: npm run test:coverage
 
-      - name: Build
+      - name: Write coverage summary
+        if: always() && hashFiles('coverage/coverage-summary.json') != ''
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const summary = JSON.parse(fs.readFileSync("coverage/coverage-summary.json", "utf8"));
+            const t = summary.total;
+            const lines = [
+              "### Vitest Coverage Summary (`src/domain/`, `src/storage/`)",
+              "",
+              "| Metric | Covered | Total | Pct |",
+              "| --- | ---: | ---: | ---: |",
+              `| Lines | ${t.lines.covered} | ${t.lines.total} | ${t.lines.pct}% |`,
+              `| Statements | ${t.statements.covered} | ${t.statements.total} | ${t.statements.pct}% |`,
+              `| Functions | ${t.functions.covered} | ${t.functions.total} | ${t.functions.pct}% |`,
+              `| Branches | ${t.branches.covered} | ${t.branches.total} | ${t.branches.pct}% |`
+            ];
+            fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join("\n") + "\n");
+          '
+
+  security:
+    name: Production Dependency Audit
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=high
+
+  build-and-smoke:
+    name: Build & Dist Smoke Check
+    needs: [quality]
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build production bundle
         run: npm run build
+
+      - name: Verify Cloudflare Pages static outputs
+        run: |
+          test -f dist/index.html
+          grep -q "index.html 200" dist/_redirects
+
+      - name: Run local dist smoke test
+        run: npm run smoke:dist
+
+      - name: Summarize build asset sizes
+        run: |
+          {
+            echo "### Production Bundle Summary"
+            echo ""
+            echo '```'
+            ls -lh dist/assets
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist-bundle
+          path: dist/
+          retention-days: 7

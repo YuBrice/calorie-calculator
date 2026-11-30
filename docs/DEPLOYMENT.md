@@ -2,6 +2,10 @@
 
 本專案為 100% 純靜態前端應用，建置後僅產出 `dist/` 目錄，可完整託管於 **Cloudflare Pages Free Tier（免費方案）**。
 
+- **GitHub Repository**：[https://github.com/YuBrice/calorie-calculator](https://github.com/YuBrice/calorie-calculator)
+- **正式站網址（Production）**：[https://calorie-calculator-6pe.pages.dev](https://calorie-calculator-6pe.pages.dev)
+- **完整自動化管線說明**：請參閱 [CI/CD 自動化流程指南（CICD.md）](./CICD.md)
+
 > **免費額度優勢**：Cloudflare Pages 免費方案提供**不限次數的靜態資源請求**與**無限頻寬流量**（僅建置次數每月上限 500 次、單一檔案上限 25 MiB），對個人與小型應用幾乎等同永久零成本營運。
 
 ---
@@ -22,8 +26,8 @@ git branch
 git add .
 git commit -m "chore: 初始化個人熱量與營養計算器專案"
 
-# 綁定 GitHub 遠端倉庫（請將 <USERNAME> 與 <REPO> 替換為您的帳號與倉庫名稱）
-git remote add origin https://github.com/<USERNAME>/<REPO>.git
+# 綁定 GitHub 遠端倉庫（以本專案實際倉庫為例）
+git remote add origin https://github.com/YuBrice/calorie-calculator.git
 
 # 推送至遠端 main 分支並設定追蹤
 git push -u origin main
@@ -121,3 +125,10 @@ npx wrangler pages deploy dist --project-name=calorie-calculator
 - **每月建置上限**：免費方案為每月 **500 次建置**（方式 A 每次 push 消耗 1 次；方式 B 在 GitHub Actions 建置後直接上傳 `dist/`，對一般個人專案同樣充裕）。
 - **單一檔案大小上限**：25 MiB（本專案打包後僅數百 KB，遠低於上限）。
 - **隱私與資料備份**：Cloudflare Pages 僅託管靜態程式碼，使用者飲食資料完全留在各自瀏覽器的 `localStorage`，切換網域（例如從 `*.pages.dev` 切換為自訂網域）時，瀏覽器會視為不同 Origin，請務必先**匯出 JSON 備份**再於新網域匯入還原。
+
+---
+
+## 4. 版本回滾與自動化驗證
+
+- **即時回滾（Instant Rollback）**：若正式站（`https://calorie-calculator-6pe.pages.dev`）上線後發現異常，可至 Cloudflare Dashboard ➔ **Workers & Pages** ➔ **`calorie-calculator`** ➔ **Deployments**，對上一版正常部署點擊 `...` ➔ **Rollback to this deployment** 立即切回舊版；根本修復請於 GitHub 透過 `git revert` 發起 PR。
+- **部署後自動煙霧測試**：每次 Cloudflare Pages 部署完成會透過 `.github/workflows/cd-verify.yml` 自動驗證線上首頁、靜態資源與 `/weekly` SPA 路由，完整架構與排錯請參閱 [CI/CD 自動化流程指南（CICD.md）](./CICD.md)。
