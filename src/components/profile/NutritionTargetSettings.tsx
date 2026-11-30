@@ -21,6 +21,7 @@ import {
   MACRO_PRESETS,
 } from '../../data';
 import { getTodayDateString } from '../../domain';
+import { NumericInput } from '../common/NumericInput';
 import type {
   ResolvedTheme,
   ThemePreference,
@@ -230,16 +231,14 @@ export function NutritionTargetSettings({
             >
               年齡 (歲)
             </label>
-            <input
+            <NumericInput
               id="profile-age"
               name="profileAge"
-              type="number"
               min={10}
               max={100}
+              step={1}
               value={profile.age}
-              onChange={(e) =>
-                onUpdateProfile({ age: Math.max(10, Math.min(100, Number(e.target.value) || 10)) })
-              }
+              onCommit={(age) => onUpdateProfile({ age })}
               className="min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-base tabular-nums sm:text-sm dark:border-slate-700 dark:bg-slate-800"
             />
           </div>
@@ -251,19 +250,14 @@ export function NutritionTargetSettings({
             >
               身高 (cm)
             </label>
-            <input
+            <NumericInput
               id="profile-height"
               name="profileHeight"
-              type="number"
               min={100}
               max={240}
               step={0.5}
               value={profile.heightCm}
-              onChange={(e) =>
-                onUpdateProfile({
-                  heightCm: Math.max(100, Math.min(240, Number(e.target.value) || 100)),
-                })
-              }
+              onCommit={(heightCm) => onUpdateProfile({ heightCm })}
               className="min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-base tabular-nums sm:text-sm dark:border-slate-700 dark:bg-slate-800"
             />
           </div>
@@ -275,19 +269,14 @@ export function NutritionTargetSettings({
             >
               體重 (kg)
             </label>
-            <input
+            <NumericInput
               id="profile-weight"
               name="profileWeight"
-              type="number"
               min={30}
               max={250}
               step={0.1}
               value={profile.weightKg}
-              onChange={(e) =>
-                onUpdateProfile({
-                  weightKg: Math.max(30, Math.min(250, Number(e.target.value) || 30)),
-                })
-              }
+              onCommit={(weightKg) => onUpdateProfile({ weightKg })}
               className="min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-base tabular-nums sm:text-sm dark:border-slate-700 dark:bg-slate-800"
             />
           </div>
@@ -377,7 +366,7 @@ export function NutritionTargetSettings({
             體態目標與三大營養素比例
           </h2>
           <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
-            選擇減脂、維持或增肌目標，並自由拖曳滑桿微調蛋白質 / 碳水 / 脂肪比例（自動保持總和 100%）
+            選擇減脂、維持或增肌目標，並自由拖曳滑桿或輸入數值微調蛋白質 / 碳水 / 脂肪比例（自動保持總和 100%）
           </p>
         </div>
 
@@ -434,19 +423,14 @@ export function NutritionTargetSettings({
             >
               自訂每日熱量目標 (kcal)
             </label>
-            <input
+            <NumericInput
               id="custom-calorie-target"
               name="customCalorieTarget"
-              type="number"
               min={800}
               max={6000}
               step={50}
               value={profile.customCalorieTarget ?? targets.tdee}
-              onChange={(e) =>
-                onUpdateProfile({
-                  customCalorieTarget: Math.max(0, Number(e.target.value) || 0),
-                })
-              }
+              onCommit={(n) => onUpdateProfile({ customCalorieTarget: n })}
               className="min-h-11 w-full rounded-xl border border-emerald-300 bg-white px-3 py-2 text-base font-semibold tabular-nums sm:text-sm dark:border-emerald-700 dark:bg-slate-800"
             />
           </div>
@@ -497,13 +481,37 @@ export function NutritionTargetSettings({
 
             {/* Protein Slider */}
             <div className="space-y-1.5">
-              <div className="flex items-center justify-between text-sm">
-                <label
-                  htmlFor="slider-protein"
-                  className="font-semibold text-blue-700 dark:text-blue-400"
-                >
-                  蛋白質 {targets.macroRatios.proteinPct}%
-                </label>
+              <div className="flex items-center justify-between gap-2 text-sm">
+                <div className="flex items-center gap-2">
+                  <label
+                    htmlFor="slider-protein"
+                    className="font-semibold text-blue-700 dark:text-blue-400"
+                  >
+                    蛋白質
+                  </label>
+                  <div className="flex items-center gap-1">
+                    <NumericInput
+                      id="input-protein-pct"
+                      name="proteinPctInput"
+                      min={0}
+                      max={100}
+                      step={1}
+                      liveCommit={false}
+                      value={targets.macroRatios.proteinPct}
+                      aria-label="蛋白質百分比"
+                      onCommit={(n) =>
+                        onUpdateMacroRatios(
+                          { ...targets.macroRatios, proteinPct: n },
+                          'proteinPct',
+                        )
+                      }
+                      className="w-16 rounded-lg border border-slate-200 bg-white px-2 py-1 text-right text-sm font-semibold tabular-nums dark:border-slate-700 dark:bg-slate-800"
+                    />
+                    <span className="text-xs font-semibold text-slate-600 dark:text-slate-400">
+                      %
+                    </span>
+                  </div>
+                </div>
                 <span className="font-bold tabular-nums text-slate-800 dark:text-slate-100">
                   {targets.macros.protein} g（{proteinPerKg} g/kg）
                 </span>
@@ -531,13 +539,37 @@ export function NutritionTargetSettings({
 
             {/* Carbs Slider */}
             <div className="space-y-1.5">
-              <div className="flex items-center justify-between text-sm">
-                <label
-                  htmlFor="slider-carbs"
-                  className="font-semibold text-amber-700 dark:text-amber-400"
-                >
-                  碳水化合物 {targets.macroRatios.carbsPct}%
-                </label>
+              <div className="flex items-center justify-between gap-2 text-sm">
+                <div className="flex items-center gap-2">
+                  <label
+                    htmlFor="slider-carbs"
+                    className="font-semibold text-amber-700 dark:text-amber-400"
+                  >
+                    碳水化合物
+                  </label>
+                  <div className="flex items-center gap-1">
+                    <NumericInput
+                      id="input-carbs-pct"
+                      name="carbsPctInput"
+                      min={0}
+                      max={100}
+                      step={1}
+                      liveCommit={false}
+                      value={targets.macroRatios.carbsPct}
+                      aria-label="碳水化合物百分比"
+                      onCommit={(n) =>
+                        onUpdateMacroRatios(
+                          { ...targets.macroRatios, carbsPct: n },
+                          'carbsPct',
+                        )
+                      }
+                      className="w-16 rounded-lg border border-slate-200 bg-white px-2 py-1 text-right text-sm font-semibold tabular-nums dark:border-slate-700 dark:bg-slate-800"
+                    />
+                    <span className="text-xs font-semibold text-slate-600 dark:text-slate-400">
+                      %
+                    </span>
+                  </div>
+                </div>
                 <span className="font-bold tabular-nums text-slate-800 dark:text-slate-100">
                   {targets.macros.carbs} g
                 </span>
@@ -565,13 +597,37 @@ export function NutritionTargetSettings({
 
             {/* Fat Slider */}
             <div className="space-y-1.5">
-              <div className="flex items-center justify-between text-sm">
-                <label
-                  htmlFor="slider-fat"
-                  className="font-semibold text-purple-700 dark:text-purple-400"
-                >
-                  脂肪 {targets.macroRatios.fatPct}%
-                </label>
+              <div className="flex items-center justify-between gap-2 text-sm">
+                <div className="flex items-center gap-2">
+                  <label
+                    htmlFor="slider-fat"
+                    className="font-semibold text-purple-700 dark:text-purple-400"
+                  >
+                    脂肪
+                  </label>
+                  <div className="flex items-center gap-1">
+                    <NumericInput
+                      id="input-fat-pct"
+                      name="fatPctInput"
+                      min={0}
+                      max={100}
+                      step={1}
+                      liveCommit={false}
+                      value={targets.macroRatios.fatPct}
+                      aria-label="脂肪百分比"
+                      onCommit={(n) =>
+                        onUpdateMacroRatios(
+                          { ...targets.macroRatios, fatPct: n },
+                          'fatPct',
+                        )
+                      }
+                      className="w-16 rounded-lg border border-slate-200 bg-white px-2 py-1 text-right text-sm font-semibold tabular-nums dark:border-slate-700 dark:bg-slate-800"
+                    />
+                    <span className="text-xs font-semibold text-slate-600 dark:text-slate-400">
+                      %
+                    </span>
+                  </div>
+                </div>
                 <span className="font-bold tabular-nums text-slate-800 dark:text-slate-100">
                   {targets.macros.fat} g
                 </span>
