@@ -13,19 +13,14 @@ export const GEMINI_VISION_MODEL_OPTIONS: ReadonlyArray<{
   description: string;
 }> = [
   {
+    id: 'gemini-4-neon',
+    label: 'Gemini 4 Neon（高精準解析）',
+    description: '適合多樣便當、複雜料理與份量細節較多的餐點估算',
+  },
+  {
     id: 'gemini-4-hydrogen',
     label: 'Gemini 4 Hydrogen（推薦・均衡快速）',
     description: '日常餐點與營養標示辨識首選，速度與準確度均衡',
-  },
-  {
-    id: 'gemini-3.5-flash-lite',
-    label: 'Gemini 3.5 Flash-Lite（最快速・超省額度）',
-    description: '回應最快且消耗額度最少，適合單純品項或清晰營養標示',
-  },
-  {
-    id: 'gemini-4-argon',
-    label: 'Gemini 4 Argon（高精準解析）',
-    description: '適合多樣便當、複雜料理與份量細節較多的餐點估算',
   },
 ];
 

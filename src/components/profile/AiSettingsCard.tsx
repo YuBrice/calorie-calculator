@@ -260,7 +260,7 @@ export function AiSettingsCard({
         <legend className="font-mono text-xs font-semibold tracking-wider text-[var(--text-secondary)] uppercase">
           VISION MODEL // AI 視覺辨識模型
         </legend>
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
           {GEMINI_VISION_MODEL_OPTIONS.map((option, idx) => {
             const checked = modelDraft === option.id;
             return (

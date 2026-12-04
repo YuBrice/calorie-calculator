@@ -45,9 +45,8 @@ describe('aiSettings storage', () => {
     expect(AI_SETTINGS_STORAGE_KEY).toBe('calorie_tracker_ai_settings');
     expect(DEFAULT_GEMINI_VISION_MODEL).toBe('gemini-4-hydrogen');
     expect(GEMINI_VISION_MODEL_OPTIONS.map((opt) => [opt.id, opt.label])).toEqual([
+      ['gemini-4-neon', 'Gemini 4 Neon（高精準解析）'],
       ['gemini-4-hydrogen', 'Gemini 4 Hydrogen（推薦・均衡快速）'],
-      ['gemini-3.5-flash-lite', 'Gemini 3.5 Flash-Lite（最快速・超省額度）'],
-      ['gemini-4-argon', 'Gemini 4 Argon（高精準解析）'],
     ]);
   });
 
@@ -59,7 +58,7 @@ describe('aiSettings storage', () => {
       model: DEFAULT_GEMINI_VISION_MODEL,
     });
     expect(() =>
-      saveAiSettings({ apiKey: 'AIzaTestKey', model: 'gemini-4-argon' }),
+      saveAiSettings({ apiKey: 'AIzaTestKey', model: 'gemini-4-neon' }),
     ).not.toThrow();
     expect(() => clearAiSettings()).not.toThrow();
   });
@@ -80,18 +79,18 @@ describe('aiSettings storage', () => {
 
     saveAiSettings({
       apiKey: '  AIzaSyDemoKey123  ',
-      model: 'gemini-4-argon',
+      model: 'gemini-4-neon',
     });
 
     const raw = storage.getItem(AI_SETTINGS_STORAGE_KEY);
     expect(raw).not.toBeNull();
     expect(JSON.parse(raw!)).toEqual({
       apiKey: 'AIzaSyDemoKey123',
-      model: 'gemini-4-argon',
+      model: 'gemini-4-neon',
     });
     expect(loadAiSettings()).toEqual({
       apiKey: 'AIzaSyDemoKey123',
-      model: 'gemini-4-argon',
+      model: 'gemini-4-neon',
     });
 
     clearAiSettings();
@@ -130,11 +129,29 @@ describe('aiSettings storage', () => {
 
     storage.setItem(
       AI_SETTINGS_STORAGE_KEY,
-      JSON.stringify({ apiKey: 12345, model: 'gemini-3.5-flash-lite' }),
+      JSON.stringify({ apiKey: '  my-key  ', model: 'gemini-3.5-flash-lite' }),
+    );
+    expect(loadAiSettings()).toEqual({
+      apiKey: 'my-key',
+      model: DEFAULT_GEMINI_VISION_MODEL,
+    });
+
+    storage.setItem(
+      AI_SETTINGS_STORAGE_KEY,
+      JSON.stringify({ apiKey: '  my-key  ', model: 'gemini-4-argon' }),
+    );
+    expect(loadAiSettings()).toEqual({
+      apiKey: 'my-key',
+      model: DEFAULT_GEMINI_VISION_MODEL,
+    });
+
+    storage.setItem(
+      AI_SETTINGS_STORAGE_KEY,
+      JSON.stringify({ apiKey: 12345, model: 'gemini-4-neon' }),
     );
     expect(loadAiSettings()).toEqual({
       apiKey: '',
-      model: 'gemini-3.5-flash-lite',
+      model: 'gemini-4-neon',
     });
   });
 

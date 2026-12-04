@@ -1,9 +1,8 @@
 export type PhotoAnalysisMode = 'meal' | 'label';
 
 export type GeminiVisionModelId =
-  | 'gemini-4-hydrogen'
-  | 'gemini-3.5-flash-lite'
-  | 'gemini-4-argon';
+  | 'gemini-4-neon'
+  | 'gemini-4-hydrogen';
 
 export type AnalysisConfidence = 'high' | 'medium' | 'low';
 

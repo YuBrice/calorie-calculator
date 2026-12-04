@@ -180,7 +180,7 @@ describe('geminiVision service', () => {
 
     const result = await analyzeFoodPhoto({
       apiKey: 'AIzaLabelKey',
-      model: 'gemini-4-argon',
+      model: 'gemini-4-neon',
       mode: 'label',
       imageBase64: 'YWJj',
       mimeType: 'image/jpeg',
@@ -232,7 +232,7 @@ describe('geminiVision service', () => {
       try {
         await analyzeFoodPhoto({
           apiKey: 'AIzaTestKey',
-          model: 'gemini-3.5-flash-lite',
+          model: 'gemini-4-neon',
           mode: 'meal',
           imageBase64: 'YWJj',
           mimeType: 'image/jpeg',
@@ -364,11 +364,11 @@ describe('geminiVision service', () => {
 
     const res = await testGeminiApiConnection({
       apiKey: '  AIzaConnKey  ',
-      model: 'gemini-3.5-flash-lite',
+      model: 'gemini-4-neon',
       fetchImpl: okFetch,
     });
 
-    expect(res).toEqual({ ok: true, model: 'gemini-3.5-flash-lite' });
+    expect(res).toEqual({ ok: true, model: 'gemini-4-neon' });
     const [url, init] = okFetch.mock.calls[0];
     expect(url).toBe(GEMINI_INTERACTIONS_ENDPOINT);
     expect(init?.headers).toEqual({
@@ -376,7 +376,7 @@ describe('geminiVision service', () => {
       'x-goog-api-key': 'AIzaConnKey',
     });
     expect(JSON.parse(String(init?.body))).toEqual({
-      model: 'gemini-3.5-flash-lite',
+      model: 'gemini-4-neon',
       store: false,
       input: 'Reply OK',
     });
