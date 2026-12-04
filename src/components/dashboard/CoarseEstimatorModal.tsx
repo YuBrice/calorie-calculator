@@ -1,4 +1,4 @@
-import { Hand, Calculator, Plus, X } from 'lucide-react';
+import { Calculator, Hand, Plus, X } from 'lucide-react';
 import {
   useEffect,
   useId,
@@ -13,8 +13,8 @@ import {
   estimateCaloriesFromMacros,
   scaleFoodNutrition,
 } from '../../domain';
-import type { MealType } from '../../types';
 import type { NewMealEntryInput } from '../../hooks/useCalorieTracker';
+import type { MealType } from '../../types';
 
 interface CoarseEstimatorModalProps {
   isOpen: boolean;
@@ -23,6 +23,13 @@ interface CoarseEstimatorModalProps {
   onClose: () => void;
   onAddMealEntry: (entry: NewMealEntryInput) => void;
 }
+
+const MEAL_OPTIONS: { type: MealType; index: string; label: string }[] = [
+  { type: 'breakfast', index: '01', label: '早餐' },
+  { type: 'lunch', index: '02', label: '午餐' },
+  { type: 'dinner', index: '03', label: '晚餐' },
+  { type: 'snack', index: '04', label: '點心' },
+];
 
 const MEAL_LABELS: Record<MealType, string> = {
   breakfast: '早餐',
@@ -272,15 +279,18 @@ export function CoarseEstimatorModal({
       ref={dialogRef}
       {...({ closedby: 'any' } as Record<string, string>)}
       aria-labelledby={titleId}
-      className="m-auto max-h-[90dvh] w-[calc(100%-1.5rem)] max-w-2xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-0 text-slate-900 shadow-2xl [&:modal]:overscroll-contain backdrop:overflow-hidden backdrop:overscroll-contain backdrop:bg-slate-950/60 backdrop:backdrop-blur-xs dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+      className="mx-0 mt-auto mb-0 max-h-[92dvh] w-full max-w-none overflow-y-auto rounded-t-[8px] border border-[var(--border-subtle)] bg-[var(--bg-card)] p-0 text-[var(--text-primary)] shadow-none sm:m-auto sm:max-h-[90dvh] sm:w-[calc(100%-1.5rem)] sm:max-w-2xl sm:rounded-[6px] [&:modal]:overscroll-contain backdrop:overflow-hidden backdrop:overscroll-contain backdrop:bg-[#121211]/75 backdrop:backdrop-blur-xs"
     >
       {/* Modal Header */}
-      <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-slate-200 bg-white px-5 py-4 dark:border-slate-800 dark:bg-slate-900">
+      <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg-card)] px-4 py-3.5 sm:px-5 sm:py-4">
         <div>
-          <h1 id={titleId} className="text-lg font-bold text-slate-900 dark:text-slate-50">
+          <h1
+            id={titleId}
+            className="text-base font-bold tracking-tight text-[var(--text-primary)] sm:text-lg"
+          >
             快速營養粗估器
           </h1>
-          <p className="text-xs text-slate-600 dark:text-slate-400">
+          <p className="text-xs text-[var(--text-secondary)]">
             外食沒有營養標示？用手掌份量或直接估算巨量營養素，紀錄會標記「粗估」
           </p>
         </div>
@@ -288,28 +298,28 @@ export function CoarseEstimatorModal({
           type="button"
           onClick={() => dialogRef.current?.close()}
           aria-label="關閉營養粗估視窗"
-          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[5px] border border-[var(--border-subtle)] text-[var(--text-primary)] hover:bg-[var(--bg-inset)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-indigo)]"
         >
           <X className="h-5 w-5" aria-hidden="true" />
         </button>
       </div>
 
-      <div className="space-y-5 p-5">
+      <div className="space-y-5 px-4 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:p-5">
         {/* Target Meal Type Selector */}
         <fieldset className="space-y-2">
-          <legend className="text-xs font-semibold text-slate-600 dark:text-slate-400">
-            加入至餐別
+          <legend className="font-mono text-[11px] font-semibold tracking-widest text-[var(--text-secondary)] uppercase">
+            TARGET MEAL // 加入至餐別
           </legend>
           <div className="grid grid-cols-4 gap-2">
-            {(Object.keys(MEAL_LABELS) as MealType[]).map((type) => {
+            {MEAL_OPTIONS.map(({ type, index, label }) => {
               const checked = mealType === type;
               return (
                 <label
                   key={type}
-                  className={`flex min-h-11 cursor-pointer items-center justify-center rounded-xl border px-3 py-2 text-sm font-semibold transition-colors ${
+                  className={`flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-[5px] border px-2 py-2 text-sm font-semibold transition-colors ${
                     checked
-                      ? 'border-emerald-600 bg-emerald-50 text-emerald-800 dark:border-emerald-400 dark:bg-emerald-950/60 dark:text-emerald-300'
-                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
+                      ? 'border-[var(--border-strong)] bg-[var(--bg-inset)] text-[var(--text-primary)]'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:bg-[var(--bg-muted)] hover:text-[var(--text-primary)]'
                   }`}
                 >
                   <input
@@ -320,7 +330,17 @@ export function CoarseEstimatorModal({
                     onChange={() => setMealType(type)}
                     className="sr-only"
                   />
-                  <span>{MEAL_LABELS[type]}</span>
+                  <span
+                    aria-hidden="true"
+                    className={`inline-flex h-5 w-5 shrink-0 items-center justify-center font-mono text-[10px] tabular-nums ${
+                      checked
+                        ? 'rounded-full border border-[var(--accent-alert)] font-bold text-[var(--accent-alert)]'
+                        : 'font-medium text-[var(--text-secondary)]'
+                    }`}
+                  >
+                    {index}
+                  </span>
+                  <span>{label}</span>
                 </label>
               );
             })}
@@ -332,7 +352,7 @@ export function CoarseEstimatorModal({
           role="tablist"
           aria-label="營養粗估方式"
           onKeyDown={handleTabKeyDown}
-          className="flex overflow-x-auto border-b border-slate-200 dark:border-slate-800"
+          className="flex overflow-x-auto border-b border-[var(--border-subtle)]"
         >
           <button
             ref={presetTabButtonRef}
@@ -342,10 +362,10 @@ export function CoarseEstimatorModal({
             aria-selected={activeTab === 'presets'}
             tabIndex={activeTab === 'presets' ? 0 : -1}
             onClick={() => setActiveTab('presets')}
-            className={`relative flex flex-none items-center gap-2 px-4 py-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-emerald-600 ${
+            className={`relative flex min-h-11 flex-none items-center gap-2 px-4 py-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent-indigo)] ${
               activeTab === 'presets'
-                ? 'text-emerald-700 after:absolute after:inset-x-0 after:bottom-0 after:border-b-[3px] after:border-emerald-600 dark:text-emerald-400 dark:after:border-emerald-400'
-                : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
+                ? 'text-[var(--text-primary)] after:absolute after:inset-x-0 after:bottom-0 after:border-b-2 after:border-[var(--accent-indigo)]'
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >
             <Hand className="h-4 w-4" aria-hidden="true" />
@@ -360,10 +380,10 @@ export function CoarseEstimatorModal({
             aria-selected={activeTab === 'manual'}
             tabIndex={activeTab === 'manual' ? 0 : -1}
             onClick={() => setActiveTab('manual')}
-            className={`relative flex flex-none items-center gap-2 px-4 py-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-emerald-600 ${
+            className={`relative flex min-h-11 flex-none items-center gap-2 px-4 py-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent-indigo)] ${
               activeTab === 'manual'
-                ? 'text-emerald-700 after:absolute after:inset-x-0 after:bottom-0 after:border-b-[3px] after:border-emerald-600 dark:text-emerald-400 dark:after:border-emerald-400'
-                : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
+                ? 'text-[var(--text-primary)] after:absolute after:inset-x-0 after:bottom-0 after:border-b-2 after:border-[var(--accent-indigo)]'
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >
             <Calculator className="h-4 w-4" aria-hidden="true" />
@@ -392,7 +412,7 @@ export function CoarseEstimatorModal({
               autoCorrect="off"
               autoCapitalize="none"
               spellCheck={false}
-              className="min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-base text-slate-900 placeholder:text-slate-400 sm:text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+              className="min-h-11 w-full rounded-[5px] border border-[var(--border-subtle)] bg-[var(--bg-muted)] px-3.5 py-2 text-base text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] sm:text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-indigo)]"
             />
           </div>
 
@@ -404,44 +424,44 @@ export function CoarseEstimatorModal({
                   key={preset.id}
                   type="button"
                   onClick={() => setSelectedPresetId(preset.id)}
-                  className={`flex flex-col items-start rounded-xl border p-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 ${
+                  className={`flex min-h-11 flex-col items-start rounded-[5px] border p-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-indigo)] ${
                     selected
-                      ? 'border-emerald-600 bg-emerald-50/80 dark:border-emerald-400 dark:bg-emerald-950/50'
-                      : 'border-slate-200 bg-white hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800/60 dark:hover:bg-slate-800'
+                      ? 'border-[var(--border-strong)] bg-[var(--bg-inset)]'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-card)] hover:bg-[var(--bg-muted)]'
                   }`}
                 >
                   <div className="flex w-full items-start justify-between gap-2">
-                    <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                    <span className="text-sm font-semibold text-[var(--text-primary)]">
                       {preset.name}
                     </span>
-                    <span className="shrink-0 text-xs font-bold tabular-nums text-emerald-700 dark:text-emerald-400">
+                    <span className="shrink-0 font-mono text-xs font-bold tabular-nums text-[var(--text-primary)]">
                       {preset.calories} kcal
                     </span>
                   </div>
-                  <span className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
+                  <span className="mt-0.5 text-xs text-[var(--text-secondary)]">
                     {preset.servingLabel}
                   </span>
-                  <span className="mt-1.5 text-[11px] tabular-nums text-slate-500 dark:text-slate-400">
+                  <span className="mt-1.5 font-mono text-[11px] tabular-nums text-[var(--text-secondary)]">
                     P {preset.protein}g · C {preset.carbs}g · F {preset.fat}g
                   </span>
                 </button>
               );
             })}
             {filteredPresets.length === 0 && (
-              <p className="col-span-full py-6 text-center text-sm text-slate-500 dark:text-slate-400">
+              <p className="col-span-full py-6 text-center text-sm text-[var(--text-secondary)]">
                 找不到符合「{presetSearch}」的模板，可改用右側「手動巨量營養粗估」。
               </p>
             )}
           </div>
 
           {activePreset && (
-            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/70">
+            <div className="rounded-[5px] border border-[var(--border-subtle)] bg-[var(--bg-muted)] p-4">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                  <h2 className="text-sm font-bold text-[var(--text-primary)]">
                     {activePreset.name}
                   </h2>
-                  <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
+                  <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
                     {activePreset.portionHint}
                   </p>
                 </div>
@@ -454,10 +474,10 @@ export function CoarseEstimatorModal({
                         key={scale.value}
                         type="button"
                         onClick={() => setPortionScale(scale.value)}
-                        className={`min-h-9 rounded-lg border px-2.5 py-1 text-xs font-semibold ${
+                        className={`min-h-11 rounded-[5px] border px-3 py-1 font-mono text-xs font-semibold tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-indigo)] ${
                           active
-                            ? 'border-emerald-600 bg-emerald-600 text-white dark:border-emerald-400 dark:bg-emerald-500 dark:text-slate-950'
-                            : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200'
+                            ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-primary-text)]'
+                            : 'border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-primary)] hover:bg-[var(--bg-inset)]'
                         }`}
                       >
                         {scale.label}
@@ -467,18 +487,18 @@ export function CoarseEstimatorModal({
                 </div>
               </div>
 
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200/80 pt-3 dark:border-slate-700">
-                <div className="text-sm font-semibold tabular-nums text-slate-800 dark:text-slate-100">
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] pt-3">
+                <div className="font-mono text-sm font-semibold tabular-nums text-[var(--text-primary)]">
                   預估：{scaledPresetNutrition.calories} kcal
-                  <span className="ml-2 text-xs font-normal text-slate-600 dark:text-slate-400">
-                    （蛋白 {scaledPresetNutrition.protein}g / 碳水 {scaledPresetNutrition.carbs}g / 脂肪{' '}
-                    {scaledPresetNutrition.fat}g）
+                  <span className="ml-2 text-xs font-normal text-[var(--text-secondary)]">
+                    （蛋白 {scaledPresetNutrition.protein}g / 碳水{' '}
+                    {scaledPresetNutrition.carbs}g / 脂肪 {scaledPresetNutrition.fat}g）
                   </span>
                 </div>
                 <button
                   type="button"
                   onClick={handleAddPreset}
-                  className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-[5px] bg-[var(--accent-primary)] px-4 py-2 text-sm font-semibold text-[var(--accent-primary-text)] hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-indigo)]"
                 >
                   <Plus className="h-4 w-4" aria-hidden="true" />
                   <span>加入{MEAL_LABELS[mealType]}</span>
@@ -497,15 +517,15 @@ export function CoarseEstimatorModal({
         >
           <form onSubmit={handleAddManualEstimate} className="space-y-4">
             <fieldset className="space-y-2">
-              <legend className="text-xs font-semibold text-slate-600 dark:text-slate-400">
-                估算方式
+              <legend className="font-mono text-[11px] font-semibold tracking-widest text-[var(--text-secondary)] uppercase">
+                ESTIMATION MODE // 估算方式
               </legend>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <label
-                  className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-sm font-medium ${
+                  className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-[5px] border px-3 py-2 text-sm font-medium ${
                     manualMode === 'macros'
-                      ? 'border-emerald-600 bg-emerald-50 text-emerald-900 dark:border-emerald-400 dark:bg-emerald-950/50 dark:text-emerald-200'
-                      : 'border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
+                      ? 'border-[var(--border-strong)] bg-[var(--bg-inset)] text-[var(--text-primary)]'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:bg-[var(--bg-muted)]'
                   }`}
                 >
                   <input
@@ -514,16 +534,16 @@ export function CoarseEstimatorModal({
                     value="macros"
                     checked={manualMode === 'macros'}
                     onChange={() => setManualMode('macros')}
-                    className="accent-emerald-600 dark:accent-emerald-400"
+                    className="accent-[var(--accent-indigo)]"
                   />
                   <span>依蛋白 / 碳水 / 脂肪克數估算熱量</span>
                 </label>
 
                 <label
-                  className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-sm font-medium ${
+                  className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-[5px] border px-3 py-2 text-sm font-medium ${
                     manualMode === 'calories'
-                      ? 'border-emerald-600 bg-emerald-50 text-emerald-900 dark:border-emerald-400 dark:bg-emerald-950/50 dark:text-emerald-200'
-                      : 'border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
+                      ? 'border-[var(--border-strong)] bg-[var(--bg-inset)] text-[var(--text-primary)]'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:bg-[var(--bg-muted)]'
                   }`}
                 >
                   <input
@@ -532,7 +552,7 @@ export function CoarseEstimatorModal({
                     value="calories"
                     checked={manualMode === 'calories'}
                     onChange={() => setManualMode('calories')}
-                    className="accent-emerald-600 dark:accent-emerald-400"
+                    className="accent-[var(--accent-indigo)]"
                   />
                   <span>直接輸入總熱量 + 比例拆分</span>
                 </label>
@@ -540,12 +560,12 @@ export function CoarseEstimatorModal({
             </fieldset>
 
             {manualMode === 'macros' ? (
-              <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-700 dark:bg-slate-800/60">
+              <div className="space-y-3 rounded-[5px] border border-[var(--border-subtle)] bg-[var(--bg-muted)] p-4">
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
                     <label
                       htmlFor="manual-protein"
-                      className="text-sm font-medium text-slate-800 dark:text-slate-200"
+                      className="font-mono text-sm font-medium text-[var(--text-primary)]"
                     >
                       蛋白質 (g) × 4 kcal
                     </label>
@@ -557,8 +577,10 @@ export function CoarseEstimatorModal({
                       max={300}
                       step={1}
                       value={manualProtein}
-                      onChange={(e) => setManualProtein(Math.max(0, Number(e.target.value) || 0))}
-                      className="w-24 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-right text-base font-semibold tabular-nums sm:text-sm dark:border-slate-600 dark:bg-slate-900"
+                      onChange={(e) =>
+                        setManualProtein(Math.max(0, Number(e.target.value) || 0))
+                      }
+                      className="min-h-11 w-24 rounded-[5px] border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2.5 py-1.5 text-right font-mono text-base font-semibold tabular-nums text-[var(--text-primary)] sm:text-sm"
                     />
                   </div>
                   <input
@@ -569,7 +591,7 @@ export function CoarseEstimatorModal({
                     step={1}
                     value={Math.min(150, manualProtein)}
                     onChange={(e) => setManualProtein(Number(e.target.value))}
-                    className="w-full accent-blue-600 dark:accent-blue-400"
+                    className="w-full accent-[var(--accent-indigo)]"
                   />
                 </div>
 
@@ -577,7 +599,7 @@ export function CoarseEstimatorModal({
                   <div className="flex items-center justify-between">
                     <label
                       htmlFor="manual-carbs"
-                      className="text-sm font-medium text-slate-800 dark:text-slate-200"
+                      className="font-mono text-sm font-medium text-[var(--text-primary)]"
                     >
                       碳水化合物 (g) × 4 kcal
                     </label>
@@ -589,8 +611,10 @@ export function CoarseEstimatorModal({
                       max={400}
                       step={1}
                       value={manualCarbs}
-                      onChange={(e) => setManualCarbs(Math.max(0, Number(e.target.value) || 0))}
-                      className="w-24 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-right text-base font-semibold tabular-nums sm:text-sm dark:border-slate-600 dark:bg-slate-900"
+                      onChange={(e) =>
+                        setManualCarbs(Math.max(0, Number(e.target.value) || 0))
+                      }
+                      className="min-h-11 w-24 rounded-[5px] border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2.5 py-1.5 text-right font-mono text-base font-semibold tabular-nums text-[var(--text-primary)] sm:text-sm"
                     />
                   </div>
                   <input
@@ -601,7 +625,7 @@ export function CoarseEstimatorModal({
                     step={1}
                     value={Math.min(250, manualCarbs)}
                     onChange={(e) => setManualCarbs(Number(e.target.value))}
-                    className="w-full accent-amber-500 dark:accent-amber-400"
+                    className="w-full accent-[var(--accent-indigo)]"
                   />
                 </div>
 
@@ -609,7 +633,7 @@ export function CoarseEstimatorModal({
                   <div className="flex items-center justify-between">
                     <label
                       htmlFor="manual-fat"
-                      className="text-sm font-medium text-slate-800 dark:text-slate-200"
+                      className="font-mono text-sm font-medium text-[var(--text-primary)]"
                     >
                       脂肪 (g) × 9 kcal
                     </label>
@@ -621,8 +645,10 @@ export function CoarseEstimatorModal({
                       max={200}
                       step={1}
                       value={manualFat}
-                      onChange={(e) => setManualFat(Math.max(0, Number(e.target.value) || 0))}
-                      className="w-24 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-right text-base font-semibold tabular-nums sm:text-sm dark:border-slate-600 dark:bg-slate-900"
+                      onChange={(e) =>
+                        setManualFat(Math.max(0, Number(e.target.value) || 0))
+                      }
+                      className="min-h-11 w-24 rounded-[5px] border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2.5 py-1.5 text-right font-mono text-base font-semibold tabular-nums text-[var(--text-primary)] sm:text-sm"
                     />
                   </div>
                   <input
@@ -633,16 +659,16 @@ export function CoarseEstimatorModal({
                     step={1}
                     value={Math.min(100, manualFat)}
                     onChange={(e) => setManualFat(Number(e.target.value))}
-                    className="w-full accent-purple-600 dark:accent-purple-400"
+                    className="w-full accent-[var(--accent-indigo)]"
                   />
                 </div>
               </div>
             ) : (
-              <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-700 dark:bg-slate-800/60">
+              <div className="space-y-3 rounded-[5px] border border-[var(--border-subtle)] bg-[var(--bg-muted)] p-4">
                 <div>
                   <label
                     htmlFor="manual-calories-input"
-                    className="mb-1 block text-sm font-medium text-slate-800 dark:text-slate-200"
+                    className="mb-1 block font-mono text-sm font-medium text-[var(--text-primary)]"
                   >
                     預估總熱量 (kcal)
                   </label>
@@ -654,13 +680,15 @@ export function CoarseEstimatorModal({
                     max={5000}
                     step={10}
                     value={manualCalories}
-                    onChange={(e) => setManualCalories(Math.max(0, Number(e.target.value) || 0))}
-                    className="min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-base font-semibold tabular-nums sm:text-sm dark:border-slate-600 dark:bg-slate-900"
+                    onChange={(e) =>
+                      setManualCalories(Math.max(0, Number(e.target.value) || 0))
+                    }
+                    className="min-h-11 w-full rounded-[5px] border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-2 font-mono text-base font-semibold tabular-nums text-[var(--text-primary)] sm:text-sm"
                   />
                 </div>
 
                 <div className="space-y-1.5">
-                  <span className="block text-xs font-semibold text-slate-600 dark:text-slate-400">
+                  <span className="block text-xs font-semibold text-[var(--text-secondary)]">
                     營養比例假設
                   </span>
                   <div className="flex flex-wrap gap-2">
@@ -669,10 +697,10 @@ export function CoarseEstimatorModal({
                         key={split.id}
                         type="button"
                         onClick={() => setManualSplitId(split.id)}
-                        className={`min-h-10 rounded-xl border px-3 py-1.5 text-xs font-semibold ${
+                        className={`min-h-11 rounded-[5px] border px-3 py-1.5 font-mono text-xs font-semibold ${
                           manualSplitId === split.id
-                            ? 'border-emerald-600 bg-emerald-600 text-white dark:border-emerald-400 dark:bg-emerald-500 dark:text-slate-950'
-                            : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200'
+                            ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-primary-text)]'
+                            : 'border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-primary)] hover:bg-[var(--bg-inset)]'
                         }`}
                       >
                         {split.label}
@@ -687,7 +715,7 @@ export function CoarseEstimatorModal({
               <div>
                 <label
                   htmlFor="coarse-name"
-                  className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300"
+                  className="mb-1 block text-xs font-semibold text-[var(--text-primary)]"
                 >
                   餐點名稱（選填）
                 </label>
@@ -698,14 +726,14 @@ export function CoarseEstimatorModal({
                   value={customName}
                   onChange={(e) => setCustomName(e.target.value)}
                   placeholder="例如：公司聚餐合菜、夜市鹹酥雞"
-                  className="min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-base sm:text-sm dark:border-slate-700 dark:bg-slate-800"
+                  className="min-h-11 w-full rounded-[5px] border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-2 text-base text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] sm:text-sm"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="coarse-note"
-                  className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300"
+                  className="mb-1 block text-xs font-semibold text-[var(--text-primary)]"
                 >
                   備註（選填）
                 </label>
@@ -716,22 +744,22 @@ export function CoarseEstimatorModal({
                   value={customNote}
                   onChange={(e) => setCustomNote(e.target.value)}
                   placeholder="例如：少吃一半飯、有喝湯"
-                  className="min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-base sm:text-sm dark:border-slate-700 dark:bg-slate-800"
+                  className="min-h-11 w-full rounded-[5px] border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-2 text-base text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] sm:text-sm"
                 />
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5 dark:border-emerald-900/60 dark:bg-emerald-950/40">
-              <div className="text-sm font-semibold tabular-nums text-emerald-950 dark:text-emerald-200">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-[5px] border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-3.5">
+              <div className="font-mono text-sm font-semibold tabular-nums text-[var(--text-primary)]">
                 估算結果：{manualPreview.calories} kcal
-                <span className="ml-2 text-xs font-normal">
+                <span className="ml-2 text-xs font-normal text-[var(--text-secondary)]">
                   （蛋白 {manualPreview.protein}g / 碳水 {manualPreview.carbs}g / 脂肪{' '}
                   {manualPreview.fat}g）
                 </span>
               </div>
               <button
                 type="submit"
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-[5px] bg-[var(--accent-primary)] px-4 py-2 text-sm font-semibold text-[var(--accent-primary-text)] hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-indigo)]"
               >
                 <Plus className="h-4 w-4" aria-hidden="true" />
                 <span>加入{MEAL_LABELS[mealType]}</span>

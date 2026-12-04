@@ -63,7 +63,7 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[var(--bg-app)] text-[var(--text-primary)]">
+    <div className="flex min-h-screen flex-col text-[var(--text-primary)]">
       <Header
         profileName={tracker.profile.name}
         targets={tracker.targets}
@@ -75,7 +75,7 @@ export function App() {
 
       <Navigation activeView={activeView} onSelectView={handleSelectView} />
 
-      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
         {activeView === 'daily' && (
           <div className="space-y-6">
             <DailyProgressCard
@@ -145,6 +145,16 @@ export function App() {
           />
         )}
       </main>
+
+      <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-card)]/60">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-3.5 font-mono text-[11px] tracking-wider text-[var(--text-secondary)] sm:px-6">
+          <span>CALORIE COMMAND LAYER · LOCAL STORAGE</span>
+          <span className="inline-flex items-center gap-1.5 tabular-nums">
+            <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent-cyan)]" aria-hidden="true" />
+            SYNC: LOCAL_OK
+          </span>
+        </div>
+      </footer>
     </div>
   );
 }

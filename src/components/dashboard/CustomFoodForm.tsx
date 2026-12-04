@@ -93,17 +93,23 @@ export function CustomFoodForm({
     setStatusMessage(`已儲存自訂食物「${created.name}」，可於搜尋清單或下方直接加入餐點。`);
   };
 
+  const inputClass =
+    'min-h-11 w-full rounded-[5px] border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-2 text-base text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] sm:text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-indigo)]';
+
   return (
     <section
       aria-labelledby={headingId}
-      className="rounded-2xl border border-emerald-200/80 bg-emerald-50/40 p-4 sm:p-5 dark:border-emerald-900/60 dark:bg-emerald-950/20"
+      className="rounded-[5px] border border-[var(--border-subtle)] bg-[var(--bg-muted)] p-4 sm:p-5"
     >
-      <div className="mb-3 flex items-center justify-between gap-2">
+      <div className="mb-3 flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
         <div>
-          <h3 id={headingId} className="text-base font-bold text-slate-900 dark:text-slate-100">
+          <h3
+            id={headingId}
+            className="text-base font-bold tracking-tight text-[var(--text-primary)]"
+          >
             自訂食物庫管理
           </h3>
-          <p className="text-xs text-slate-600 dark:text-slate-400">
+          <p className="text-xs text-[var(--text-secondary)]">
             建立常吃的家常菜、高蛋白粉或餐廳固定餐點，自動儲存於本機供重複使用
           </p>
         </div>
@@ -112,7 +118,7 @@ export function CustomFoodForm({
             type="button"
             onClick={onClose}
             aria-label="收合自訂食物表單"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[5px] border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-primary)] hover:bg-[var(--bg-inset)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-indigo)]"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -124,9 +130,15 @@ export function CustomFoodForm({
           <div className="sm:col-span-1">
             <label
               htmlFor="custom-food-name"
-              className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300"
+              className="mb-1 block text-xs font-semibold text-[var(--text-primary)]"
             >
-              食物名稱 <span aria-hidden="true" className="text-rose-500">*</span>
+              食物名稱{' '}
+              <span
+                aria-hidden="true"
+                className="text-[var(--accent-alert)]"
+              >
+                *
+              </span>
             </label>
             <input
               id="custom-food-name"
@@ -140,14 +152,14 @@ export function CustomFoodForm({
               }}
               aria-invalid={errorMessage && !name.trim() ? 'true' : undefined}
               placeholder="例如：乳清蛋白 1 匙"
-              className="min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-base sm:text-sm dark:border-slate-700 dark:bg-slate-900"
+              className={inputClass}
             />
           </div>
 
           <div>
             <label
               htmlFor="custom-food-category"
-              className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300"
+              className="mb-1 block text-xs font-semibold text-[var(--text-primary)]"
             >
               食物分類
             </label>
@@ -156,7 +168,7 @@ export function CustomFoodForm({
               name="customFoodCategory"
               value={category}
               onChange={(e) => setCategory(e.target.value as FoodCategory)}
-              className="min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-base sm:text-sm dark:border-slate-700 dark:bg-slate-900"
+              className={inputClass}
             >
               {CATEGORY_OPTIONS.map((option) => (
                 <option key={option.value} value={option.value}>
@@ -169,7 +181,7 @@ export function CustomFoodForm({
           <div>
             <label
               htmlFor="custom-food-serving"
-              className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300"
+              className="mb-1 block text-xs font-semibold text-[var(--text-primary)]"
             >
               預設份量單位
             </label>
@@ -180,7 +192,7 @@ export function CustomFoodForm({
               value={servingLabel}
               onChange={(e) => setServingLabel(e.target.value)}
               placeholder="例如：1 匙 (30g)"
-              className="min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-base sm:text-sm dark:border-slate-700 dark:bg-slate-900"
+              className={inputClass}
             />
           </div>
         </div>
@@ -189,7 +201,7 @@ export function CustomFoodForm({
           <div>
             <label
               htmlFor="custom-food-protein"
-              className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300"
+              className="mb-1 block text-xs font-semibold text-[var(--text-primary)]"
             >
               蛋白質 (g)
             </label>
@@ -201,14 +213,14 @@ export function CustomFoodForm({
               step={0.1}
               value={protein}
               onChange={(e) => setProtein(e.target.value)}
-              className="min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-base tabular-nums sm:text-sm dark:border-slate-700 dark:bg-slate-900"
+              className={`${inputClass} font-mono tabular-nums`}
             />
           </div>
 
           <div>
             <label
               htmlFor="custom-food-carbs"
-              className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300"
+              className="mb-1 block text-xs font-semibold text-[var(--text-primary)]"
             >
               碳水 (g)
             </label>
@@ -220,14 +232,14 @@ export function CustomFoodForm({
               step={0.1}
               value={carbs}
               onChange={(e) => setCarbs(e.target.value)}
-              className="min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-base tabular-nums sm:text-sm dark:border-slate-700 dark:bg-slate-900"
+              className={`${inputClass} font-mono tabular-nums`}
             />
           </div>
 
           <div>
             <label
               htmlFor="custom-food-fat"
-              className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300"
+              className="mb-1 block text-xs font-semibold text-[var(--text-primary)]"
             >
               脂肪 (g)
             </label>
@@ -239,16 +251,22 @@ export function CustomFoodForm({
               step={0.1}
               value={fat}
               onChange={(e) => setFat(e.target.value)}
-              className="min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-base tabular-nums sm:text-sm dark:border-slate-700 dark:bg-slate-900"
+              className={`${inputClass} font-mono tabular-nums`}
             />
           </div>
 
           <div>
             <label
               htmlFor="custom-food-calories"
-              className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300"
+              className="mb-1 block text-xs font-semibold text-[var(--text-primary)]"
             >
-              熱量 (kcal) <span aria-hidden="true" className="text-rose-500">*</span>
+              熱量 (kcal){' '}
+              <span
+                aria-hidden="true"
+                className="text-[var(--accent-alert)]"
+              >
+                *
+              </span>
             </label>
             <input
               id="custom-food-calories"
@@ -263,18 +281,24 @@ export function CustomFoodForm({
                 if (errorMessage) setErrorMessage(null);
               }}
               placeholder="例如 120"
-              className="min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-base tabular-nums sm:text-sm dark:border-slate-700 dark:bg-slate-900"
+              className={`${inputClass} font-mono tabular-nums`}
             />
           </div>
         </div>
 
         {errorMessage && (
-          <p role="alert" className="text-xs font-semibold text-rose-600 dark:text-rose-400">
+          <p
+            role="alert"
+            className="rounded-[5px] border border-[var(--accent-alert)] bg-[var(--bg-card)] px-3 py-2 text-xs font-semibold text-[var(--accent-alert)]"
+          >
             {errorMessage}
           </p>
         )}
         {statusMessage && (
-          <p role="status" className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+          <p
+            role="status"
+            className="rounded-[5px] border border-[var(--border-strong)] bg-[var(--bg-inset)] px-3 py-2 text-xs font-semibold text-[var(--text-primary)]"
+          >
             {statusMessage}
           </p>
         )}
@@ -283,7 +307,7 @@ export function CustomFoodForm({
           <button
             type="button"
             onClick={handleAutoEstimateCalories}
-            className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-[5px] border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-2 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-inset)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-indigo)]"
           >
             <Calculator className="h-3.5 w-3.5" aria-hidden="true" />
             <span>依三大營養素自動算熱量</span>
@@ -291,7 +315,7 @@ export function CustomFoodForm({
 
           <button
             type="submit"
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-[5px] bg-[var(--accent-primary)] px-4 py-2 text-sm font-semibold text-[var(--accent-primary-text)] hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-indigo)]"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
             <span>儲存至自訂食物庫</span>
@@ -300,29 +324,30 @@ export function CustomFoodForm({
       </form>
 
       {customFoods.length > 0 && (
-        <div className="mt-4 border-t border-emerald-200/70 pt-3 dark:border-emerald-900/50">
-          <h4 className="mb-2 text-xs font-semibold text-slate-700 dark:text-slate-300">
+        <div className="mt-4 border-t border-[var(--border-subtle)] pt-3">
+          <h4 className="mb-2 font-mono text-xs font-semibold tabular-nums text-[var(--text-secondary)]">
             已儲存的自訂食物 ({customFoods.length})
           </h4>
-          <ul className="space-y-2">
+          <ul className="divide-y divide-[var(--border-subtle)] rounded-[5px] border border-[var(--border-subtle)] bg-[var(--bg-card)]">
             {customFoods.map((food) => (
               <li
                 key={food.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-900"
+                className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-xs"
               >
                 <div className="min-w-0">
-                  <span className="font-semibold text-slate-900 dark:text-slate-100">
+                  <span className="font-semibold text-[var(--text-primary)]">
                     {food.name}
                   </span>
-                  <span className="ml-2 text-slate-500 dark:text-slate-400">
-                    ({food.servingLabel}) · {food.calories} kcal · P{food.protein}/C{food.carbs}/F{food.fat}
+                  <span className="ml-2 font-mono tabular-nums text-[var(--text-secondary)]">
+                    ({food.servingLabel}) · {food.calories} kcal · P{food.protein}/C
+                    {food.carbs}/F{food.fat}
                   </span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"
                     onClick={() => onQuickAddToMeal(food)}
-                    className="min-h-8 rounded-lg bg-emerald-50 px-2.5 py-1 font-semibold text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/70 dark:text-emerald-300"
+                    className="min-h-11 rounded-[5px] border border-[var(--border-subtle)] bg-[var(--bg-muted)] px-3 py-1.5 font-semibold text-[var(--text-primary)] hover:bg-[var(--accent-primary)] hover:text-[var(--accent-primary-text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-indigo)]"
                   >
                     + 加入餐點
                   </button>
@@ -330,9 +355,9 @@ export function CustomFoodForm({
                     type="button"
                     onClick={() => onDeleteCustomFood(food.id)}
                     aria-label={`刪除自訂食物 ${food.name}`}
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-rose-50 hover:text-rose-600 dark:text-slate-400 dark:hover:bg-rose-950/40 dark:hover:text-rose-400"
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-[5px] text-[var(--text-secondary)] hover:bg-[var(--bg-inset)] hover:text-[var(--accent-alert)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-alert)]"
                   >
-                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    <Trash2 className="h-4 w-4" aria-hidden="true" />
                   </button>
                 </div>
               </li>

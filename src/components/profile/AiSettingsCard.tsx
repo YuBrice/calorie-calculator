@@ -6,7 +6,6 @@ import {
   KeyRound,
   Loader2,
   ShieldCheck,
-  Sparkles,
   Trash2,
   Wifi,
 } from 'lucide-react';
@@ -161,39 +160,45 @@ export function AiSettingsCard({
       ref={sectionRef}
       id="ai-vision-settings"
       aria-labelledby={headingId}
-      className={`scroll-mt-24 rounded-2xl border bg-white p-4 shadow-xs transition-all duration-300 sm:p-6 dark:bg-slate-900 ${
+      className={`romer-panel scroll-mt-24 p-4 transition-colors duration-300 sm:p-6 ${
         isHighlighted
-          ? 'border-emerald-500 ring-2 ring-emerald-500/40 dark:border-emerald-400 dark:ring-emerald-400/35'
-          : 'border-slate-200 dark:border-slate-800'
+          ? 'border-[var(--accent-cyan)] ring-1 ring-[var(--accent-cyan)]'
+          : 'border-[var(--border-subtle)]'
       }`}
     >
-      <div className="flex flex-col gap-2 border-b border-slate-100 pb-4 sm:flex-row sm:items-start sm:justify-between dark:border-slate-800">
+      <div className="flex flex-col gap-3 border-b border-[var(--border-subtle)] pb-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <div className="flex items-center gap-2">
-            <Sparkles
-              className="h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400"
+          <div className="flex items-center gap-2.5">
+            <span
               aria-hidden="true"
-            />
+              className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border font-mono text-[11px] font-semibold tabular-nums ${
+                isHighlighted
+                  ? 'border-[var(--accent-alert)] text-[var(--accent-alert)]'
+                  : 'border-[var(--border-subtle)] text-[var(--text-primary)]'
+              }`}
+            >
+              03
+            </span>
             <h2
               id={headingId}
-              className="text-lg font-bold text-slate-900 dark:text-slate-50"
+              className="text-base font-semibold tracking-tight text-[var(--text-primary)] sm:text-lg"
             >
-              AI 圖片辨識設定（Gemini API）
+              AI 圖片辨識設定（GEMINI API）
             </h2>
           </div>
-          <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
+          <p className="mt-1.5 text-xs text-[var(--text-secondary)]">
             採用自備金鑰（BYOK）模式，由瀏覽器直接呼叫 Gemini API 進行餐點實拍估算與營養標示辨識
           </p>
         </div>
 
         <span
-          className={`inline-flex shrink-0 items-center self-start rounded-full px-2.5 py-1 text-xs font-semibold ${
+          className={`inline-flex shrink-0 items-center self-start rounded-[5px] border px-2.5 py-1 font-mono text-[11px] font-semibold tracking-wider uppercase ${
             configured
-              ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300'
-              : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
+              ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-primary-text)]'
+              : 'border-[var(--border-subtle)] bg-[var(--bg-inset)] text-[var(--text-secondary)]'
           }`}
         >
-          {configured ? '已設定本機金鑰' : '尚未設定金鑰'}
+          {configured ? 'READY // 已設定本機金鑰' : 'UNSET // 尚未設定金鑰'}
         </span>
       </div>
 
@@ -202,14 +207,14 @@ export function AiSettingsCard({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <label
             htmlFor={apiKeyInputId}
-            className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300"
+            className="flex items-center gap-1.5 font-mono text-xs font-semibold tracking-wider text-[var(--text-secondary)] uppercase"
           >
             <KeyRound className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span>Gemini API Key</span>
+            <span>GEMINI API KEY</span>
           </label>
           {hasUnsavedChanges && (
-            <span className="text-xs font-semibold text-amber-700 dark:text-amber-400">
-              尚有未儲存的變更
+            <span className="font-mono text-[11px] font-semibold text-[var(--accent-alert)]">
+              UNSAVED // 尚有未儲存的變更
             </span>
           )}
         </div>
@@ -232,14 +237,14 @@ export function AiSettingsCard({
             autoCapitalize="none"
             spellCheck={false}
             aria-describedby={apiKeyHintId}
-            className="min-h-11 min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-base text-slate-900 placeholder:text-slate-400 sm:text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus-visible:outline-emerald-400"
+            className="min-h-11 min-w-0 flex-1 rounded-[5px] border border-[var(--border-subtle)] bg-[var(--bg-muted)] px-3 py-2 font-mono text-base text-[var(--text-primary)] placeholder:font-sans placeholder:text-[var(--text-secondary)] sm:text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-indigo)]"
           />
           <button
             type="button"
             onClick={() => setShowApiKey((prev) => !prev)}
             aria-label={showApiKey ? '隱藏 API Key' : '顯示 API Key'}
             aria-pressed={showApiKey}
-            className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white px-3 text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 dark:focus-visible:outline-emerald-400"
+            className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-[5px] border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 text-[var(--text-primary)] hover:bg-[var(--bg-inset)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-indigo)]"
           >
             {showApiKey ? (
               <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -251,20 +256,20 @@ export function AiSettingsCard({
       </div>
 
       {/* Model Selector */}
-      <fieldset className="mt-5 space-y-2">
-        <legend className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-          AI 視覺辨識模型
+      <fieldset className="mt-5 space-y-2.5">
+        <legend className="font-mono text-xs font-semibold tracking-wider text-[var(--text-secondary)] uppercase">
+          VISION MODEL // AI 視覺辨識模型
         </legend>
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-          {GEMINI_VISION_MODEL_OPTIONS.map((option) => {
+          {GEMINI_VISION_MODEL_OPTIONS.map((option, idx) => {
             const checked = modelDraft === option.id;
             return (
               <label
                 key={option.id}
-                className={`flex min-h-11 cursor-pointer flex-col justify-between rounded-xl border p-3 transition-colors ${
+                className={`flex min-h-11 cursor-pointer flex-col justify-between rounded-[5px] border p-3.5 transition-colors ${
                   checked
-                    ? 'border-emerald-600 bg-emerald-50/80 dark:border-emerald-400 dark:bg-emerald-950/50'
-                    : 'border-slate-200 bg-white hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800/50 dark:hover:bg-slate-800'
+                    ? 'border-[var(--border-strong)] bg-[var(--bg-inset)]'
+                    : 'border-[var(--border-subtle)] bg-[var(--bg-card)] hover:bg-[var(--bg-muted)]/60'
                 }`}
               >
                 <input
@@ -280,10 +285,15 @@ export function AiSettingsCard({
                   }}
                   className="sr-only"
                 />
-                <span className="text-sm font-bold text-slate-900 dark:text-slate-100">
-                  {option.label}
-                </span>
-                <span className="mt-1 text-xs leading-snug text-slate-600 dark:text-slate-400">
+                <div className="flex items-start justify-between gap-2">
+                  <span className="text-sm font-semibold text-[var(--text-primary)]">
+                    {option.label}
+                  </span>
+                  <span className="shrink-0 font-mono text-[10px] tabular-nums text-[var(--text-secondary)]">
+                    {String(idx + 1).padStart(2, '0')}
+                  </span>
+                </div>
+                <span className="mt-1.5 text-xs leading-snug text-[var(--text-secondary)]">
                   {option.description}
                 </span>
               </label>
@@ -298,7 +308,7 @@ export function AiSettingsCard({
           type="button"
           onClick={handleSave}
           disabled={isTesting}
-          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
+          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[5px] bg-[var(--accent-primary)] px-4 py-2 text-sm font-semibold text-[var(--accent-primary-text)] hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-indigo)]"
         >
           <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
           <span>儲存設定</span>
@@ -308,7 +318,7 @@ export function AiSettingsCard({
           type="button"
           onClick={handleTestConnection}
           disabled={isTesting}
-          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
+          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[5px] border border-[var(--border-subtle)] bg-[var(--bg-card)] px-4 py-2 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-inset)] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-indigo)]"
         >
           {isTesting ? (
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -322,7 +332,7 @@ export function AiSettingsCard({
           type="button"
           onClick={handleClear}
           disabled={isTesting}
-          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2 text-sm font-semibold text-rose-700 hover:bg-rose-100 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-300 dark:hover:bg-rose-950"
+          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[5px] border border-[var(--accent-alert)] bg-transparent px-4 py-2 text-sm font-semibold text-[var(--accent-alert)] hover:bg-[var(--bg-inset)] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-alert)]"
         >
           <Trash2 className="h-4 w-4" aria-hidden="true" />
           <span>清除金鑰</span>
@@ -334,10 +344,10 @@ export function AiSettingsCard({
         <div
           role={statusFeedback.type === 'error' ? 'alert' : 'status'}
           aria-live="polite"
-          className={`mt-4 flex items-start gap-2 rounded-xl border px-3.5 py-2.5 text-xs font-semibold leading-relaxed ${
+          className={`mt-4 flex items-start gap-2 rounded-[5px] border px-3.5 py-2.5 text-xs font-semibold leading-relaxed ${
             statusFeedback.type === 'error'
-              ? 'border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-300'
-              : 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/50 dark:text-emerald-300'
+              ? 'border-[var(--accent-alert)] bg-[var(--bg-card)] text-[var(--accent-alert)]'
+              : 'border-[var(--border-strong)] bg-[var(--bg-muted)] text-[var(--text-primary)]'
           }`}
         >
           {statusFeedback.type === 'error' ? (
@@ -355,16 +365,19 @@ export function AiSettingsCard({
         </div>
       )}
 
-      {/* Privacy & Mobile Usage Notice */}
+      {/* Archival Privacy Notice */}
       <div
         id={apiKeyHintId}
-        className="mt-5 flex items-start gap-2.5 rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 text-xs leading-relaxed text-slate-600 dark:border-slate-800 dark:bg-slate-800/40 dark:text-slate-300"
+        className="mt-5 flex items-start gap-2.5 rounded-[5px] border border-[var(--border-subtle)] bg-[var(--bg-muted)] p-3.5 text-xs leading-relaxed text-[var(--text-secondary)]"
       >
         <ShieldCheck
-          className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400"
+          className="mt-0.5 h-4 w-4 shrink-0 text-[var(--text-primary)]"
           aria-hidden="true"
         />
         <p>
+          <span className="mr-1.5 font-mono text-[10px] font-semibold tracking-wider text-[var(--text-primary)] uppercase">
+            PRIVACY //
+          </span>
           API Key 僅儲存於此瀏覽器本機（LocalStorage），匯出 JSON 備份時不會包含金鑰；若要在手機使用，用手機瀏覽器開啟本網頁並貼上同一把 API Key 即可（建議在 Google Cloud Console 設定網域白名單）。
         </p>
       </div>

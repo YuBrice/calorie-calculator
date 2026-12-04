@@ -72,6 +72,13 @@ interface EditableAnalyzedItem {
   note?: string;
 }
 
+const MEAL_OPTIONS: { type: MealType; index: string; label: string }[] = [
+  { type: 'breakfast', index: '01', label: '早餐' },
+  { type: 'lunch', index: '02', label: '午餐' },
+  { type: 'dinner', index: '03', label: '晚餐' },
+  { type: 'snack', index: '04', label: '點心' },
+];
+
 const MEAL_LABELS: Record<MealType, string> = {
   breakfast: '早餐',
   lunch: '午餐',
@@ -88,17 +95,17 @@ const CONFIDENCE_META: Record<
   high: {
     label: '高信心',
     badgeClass:
-      'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300',
+      'border border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-primary-text)]',
   },
   medium: {
     label: '中信心',
     badgeClass:
-      'bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300',
+      'border border-[var(--border-subtle)] bg-[var(--bg-inset)] text-[var(--text-primary)]',
   },
   low: {
     label: '低信心',
     badgeClass:
-      'bg-rose-100 text-rose-800 dark:bg-rose-950/70 dark:text-rose-300',
+      'border border-[var(--accent-alert)] bg-[var(--bg-card)] text-[var(--accent-alert)]',
   },
 };
 
@@ -598,23 +605,26 @@ export function PhotoFoodModal({
     handleRequestClose();
   };
 
+  const itemInputClass =
+    'min-h-11 w-full rounded-[5px] border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2.5 py-1.5 text-base font-semibold text-[var(--text-primary)] sm:text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-indigo)]';
+
   return (
     <dialog
       ref={dialogRef}
       {...({ closedby: 'any' } as Record<string, string>)}
       aria-labelledby={titleId}
-      className="mx-0 mt-auto mb-0 max-h-[92dvh] w-full max-w-none overflow-y-auto rounded-t-2xl border border-slate-200 bg-white p-0 text-slate-900 shadow-2xl sm:m-auto sm:max-h-[90dvh] sm:w-[calc(100%-1.5rem)] sm:max-w-2xl sm:rounded-2xl [&:modal]:overscroll-contain backdrop:overflow-hidden backdrop:overscroll-contain backdrop:bg-slate-950/60 backdrop:backdrop-blur-xs dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+      className="mx-0 mt-auto mb-0 max-h-[92dvh] w-full max-w-none overflow-y-auto rounded-t-[8px] border border-[var(--border-subtle)] bg-[var(--bg-card)] p-0 text-[var(--text-primary)] shadow-none sm:m-auto sm:max-h-[90dvh] sm:w-[calc(100%-1.5rem)] sm:max-w-2xl sm:rounded-[6px] [&:modal]:overscroll-contain backdrop:overflow-hidden backdrop:overscroll-contain backdrop:bg-[#121211]/75 backdrop:backdrop-blur-xs"
     >
       {/* Sticky Header */}
-      <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-3.5 sm:px-5 sm:py-4 dark:border-slate-800 dark:bg-slate-900">
+      <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg-card)] px-4 py-3.5 sm:px-5 sm:py-4">
         <div className="min-w-0">
           <h1
             id={titleId}
-            className="text-base font-bold text-slate-900 sm:text-lg dark:text-slate-50"
+            className="text-base font-bold tracking-tight text-[var(--text-primary)] sm:text-lg"
           >
             AI 拍照辨識餐點
           </h1>
-          <p className="text-xs text-slate-600 dark:text-slate-400">
+          <p className="text-xs text-[var(--text-secondary)]">
             拍攝餐點實物估算熱量，或掃描包裝營養標示快速建立紀錄
           </p>
         </div>
@@ -623,7 +633,7 @@ export function PhotoFoodModal({
           type="button"
           onClick={handleRequestClose}
           aria-label="關閉拍照辨識視窗"
-          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[5px] border border-[var(--border-subtle)] text-[var(--text-primary)] hover:bg-[var(--bg-inset)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-indigo)]"
         >
           <X className="h-5 w-5" aria-hidden="true" />
         </button>
@@ -636,19 +646,19 @@ export function PhotoFoodModal({
           <div
             role="region"
             aria-label="Gemini API Key 設定提示"
-            className="rounded-2xl border border-amber-300/80 bg-amber-50 p-4 dark:border-amber-800/70 dark:bg-amber-950/40"
+            className="rounded-[5px] border border-[var(--accent-alert)] bg-[var(--bg-muted)] p-4"
           >
             <div className="flex items-start gap-3">
               <KeyRound
-                className="mt-0.5 h-5 w-5 shrink-0 text-amber-700 dark:text-amber-400"
+                className="mt-0.5 h-5 w-5 shrink-0 text-[var(--accent-alert)]"
                 aria-hidden="true"
               />
               <div className="min-w-0 flex-1 space-y-2.5">
                 <div>
-                  <h2 className="text-sm font-bold text-amber-950 dark:text-amber-200">
+                  <h2 className="text-sm font-bold text-[var(--accent-alert)]">
                     尚未設定 Gemini API Key（BYOK 自帶金鑰模式）
                   </h2>
-                  <p className="mt-1 text-xs leading-relaxed text-amber-900/90 dark:text-amber-200/80">
+                  <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
                     本功能採 Plan B 自帶金鑰設計：照片會直接由您的瀏覽器傳送至您的 Gemini
                     API，金鑰僅儲存在本機瀏覽器（不會寫入雲端或備份檔）。請先填入 Gemini API
                     Key 即可開始拍照辨識。
@@ -657,7 +667,7 @@ export function PhotoFoodModal({
                 <button
                   type="button"
                   onClick={handleGoToAiSettings}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-amber-600 px-4 py-2 text-sm font-semibold text-white shadow-xs hover:bg-amber-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600 dark:bg-amber-400 dark:text-slate-950 dark:hover:bg-amber-300"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-[5px] bg-[var(--accent-primary)] px-4 py-2 text-sm font-semibold text-[var(--accent-primary-text)] hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-indigo)]"
                 >
                   <KeyRound className="h-4 w-4" aria-hidden="true" />
                   <span>前往設定 Gemini API Key</span>
@@ -669,18 +679,18 @@ export function PhotoFoodModal({
 
         {/* Segmented Mode Toggle */}
         <fieldset className="space-y-2">
-          <legend className="text-xs font-semibold text-slate-600 dark:text-slate-400">
-            辨識模式
+          <legend className="font-mono text-[11px] font-semibold tracking-widest text-[var(--text-secondary)] uppercase">
+            ANALYSIS MODE // 辨識模式
           </legend>
-          <div className="grid grid-cols-2 gap-2 rounded-2xl bg-slate-100 p-1 dark:bg-slate-800">
+          <div className="grid grid-cols-2 gap-1 rounded-[5px] border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-1">
             <button
               type="button"
               aria-pressed={mode === 'meal'}
               onClick={() => handleModeChange('meal')}
-              className={`flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold transition-colors ${
+              className={`flex min-h-11 items-center justify-center gap-1.5 rounded-[5px] px-3 py-2 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-indigo)] ${
                 mode === 'meal'
-                  ? 'bg-white text-emerald-700 shadow-xs dark:bg-slate-900 dark:text-emerald-400'
-                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
+                  ? 'bg-[var(--accent-primary)] text-[var(--accent-primary-text)]'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
               }`}
             >
               <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -691,17 +701,17 @@ export function PhotoFoodModal({
               type="button"
               aria-pressed={mode === 'label'}
               onClick={() => handleModeChange('label')}
-              className={`flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold transition-colors ${
+              className={`flex min-h-11 items-center justify-center gap-1.5 rounded-[5px] px-3 py-2 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-indigo)] ${
                 mode === 'label'
-                  ? 'bg-white text-emerald-700 shadow-xs dark:bg-slate-900 dark:text-emerald-400'
-                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
+                  ? 'bg-[var(--accent-primary)] text-[var(--accent-primary-text)]'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
               }`}
             >
               <FileText className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>營養標示辨識</span>
             </button>
           </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs text-[var(--text-secondary)]">
             {mode === 'meal'
               ? '拍攝便當、餐盤或飲料，AI 依份量估算熱量與三大營養素（紀錄會標記「粗估」）。'
               : '拍攝包裝背面營養標示，AI 精準讀取每份熱量／蛋白／碳水／脂肪，並支援整包份數切換。'}
@@ -733,7 +743,7 @@ export function PhotoFoodModal({
               type="button"
               disabled={isCompressing || isAnalyzing}
               onClick={() => cameraInputRef.current?.click()}
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-emerald-600 bg-emerald-50 px-3 py-2.5 text-sm font-semibold text-emerald-800 hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-emerald-500/70 dark:bg-emerald-950/50 dark:text-emerald-300 dark:hover:bg-emerald-900/60"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[5px] border border-[var(--border-strong)] bg-[var(--bg-inset)] px-3 py-2.5 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--accent-primary)] hover:text-[var(--accent-primary-text)] disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-indigo)]"
             >
               <Camera className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>立即拍照</span>
@@ -743,7 +753,7 @@ export function PhotoFoodModal({
               type="button"
               disabled={isCompressing || isAnalyzing}
               onClick={() => galleryInputRef.current?.click()}
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[5px] border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-2.5 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-inset)] disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-indigo)]"
             >
               <ImageIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>從相簿選擇</span>
@@ -751,8 +761,8 @@ export function PhotoFoodModal({
           </div>
 
           {isCompressing && (
-            <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-medium text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
-              <Loader2 className="h-4 w-4 animate-spin text-emerald-600 dark:text-emerald-400" />
+            <div className="flex items-center gap-2 rounded-[5px] border border-[var(--border-subtle)] bg-[var(--bg-muted)] px-3.5 py-2.5 font-mono text-xs font-medium text-[var(--text-secondary)]">
+              <Loader2 className="h-4 w-4 animate-spin text-[var(--text-primary)]" />
               <span>正在壓縮與調整照片尺寸...</span>
             </div>
           )}
@@ -760,7 +770,7 @@ export function PhotoFoodModal({
           {compressError && (
             <div
               role="alert"
-              className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700 dark:border-rose-900/70 dark:bg-rose-950/50 dark:text-rose-300"
+              className="flex items-start gap-2 rounded-[5px] border border-[var(--accent-alert)] bg-[var(--bg-card)] px-3.5 py-2.5 text-xs font-medium text-[var(--accent-alert)]"
             >
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               <span>{compressError}</span>
@@ -770,22 +780,22 @@ export function PhotoFoodModal({
 
         {/* Photo Preview & Optional Note */}
         {processedPhoto && (
-          <div className="space-y-3 rounded-2xl border border-slate-200 bg-slate-50/80 p-3.5 dark:border-slate-700 dark:bg-slate-800/50">
+          <div className="space-y-3 rounded-[5px] border border-[var(--border-subtle)] bg-[var(--bg-muted)] p-3.5">
             <div className="flex items-center gap-3">
               <img
                 src={processedPhoto.previewUrl}
                 alt="待辨識的食物照片預覽"
-                className="h-20 w-20 shrink-0 rounded-xl border border-slate-200 object-cover dark:border-slate-700"
+                className="h-20 w-20 shrink-0 rounded-[5px] border border-[var(--border-subtle)] object-cover"
               />
               <div className="min-w-0 flex-1 space-y-1">
-                <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                <p className="text-sm font-semibold text-[var(--text-primary)]">
                   照片已就緒
                 </p>
-                <p className="text-xs tabular-nums text-slate-600 dark:text-slate-400">
+                <p className="font-mono text-xs tabular-nums text-[var(--text-secondary)]">
                   {processedPhoto.width} × {processedPhoto.height} px ·{' '}
                   {Math.max(1, Math.round(processedPhoto.byteSize / 1024))} KB
                 </p>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                <p className="text-[11px] text-[var(--text-secondary)]">
                   已自動壓縮以加快 AI 上傳辨識速度
                 </p>
               </div>
@@ -794,7 +804,7 @@ export function PhotoFoodModal({
             <div>
               <label
                 htmlFor={noteInputId}
-                className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300"
+                className="mb-1 block text-xs font-semibold text-[var(--text-primary)]"
               >
                 補充說明（選填，可提升 AI 估算準確度）
               </label>
@@ -805,7 +815,7 @@ export function PhotoFoodModal({
                 value={userNote}
                 onChange={(e) => setUserNote(e.target.value)}
                 placeholder="補充說明：如飯只吃一半、無糖去冰、去皮"
-                className="min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-base text-slate-900 placeholder:text-slate-400 sm:text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                className="min-h-11 w-full rounded-[5px] border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-2 text-base text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] sm:text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-indigo)]"
               />
             </div>
 
@@ -814,7 +824,7 @@ export function PhotoFoodModal({
                 type="button"
                 disabled={isAnalyzing || !isApiKeyReady}
                 onClick={handleAnalyzePhoto}
-                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
+                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[5px] bg-[var(--accent-primary)] px-4 py-2.5 text-sm font-semibold text-[var(--accent-primary-text)] hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-indigo)]"
               >
                 {isAnalyzing ? (
                   <>
@@ -836,7 +846,7 @@ export function PhotoFoodModal({
         {analysisError && (
           <div
             role="alert"
-            className="space-y-2.5 rounded-2xl border border-rose-200 bg-rose-50 p-3.5 text-xs text-rose-800 dark:border-rose-900/70 dark:bg-rose-950/50 dark:text-rose-200"
+            className="space-y-2.5 rounded-[5px] border border-[var(--accent-alert)] bg-[var(--bg-card)] p-3.5 text-xs text-[var(--accent-alert)]"
           >
             <div className="flex items-start gap-2">
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
@@ -847,7 +857,7 @@ export function PhotoFoodModal({
                 type="button"
                 disabled={isAnalyzing}
                 onClick={handleAnalyzePhoto}
-                className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-rose-300 bg-white px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100 disabled:opacity-50 dark:border-rose-800 dark:bg-slate-900 dark:text-rose-300 dark:hover:bg-rose-950"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-[5px] border border-[var(--accent-alert)] bg-[var(--bg-card)] px-3 py-1.5 text-xs font-semibold text-[var(--accent-alert)] hover:bg-[var(--bg-inset)] disabled:opacity-45"
               >
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>重試辨識</span>
@@ -860,13 +870,13 @@ export function PhotoFoodModal({
         {analysisResult && editableItems.length > 0 && (
           <div className="space-y-4">
             {/* Summary + Re-analyze */}
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-2.5 dark:border-emerald-900/60 dark:bg-emerald-950/40">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-[5px] border border-[var(--border-strong)] bg-[var(--bg-inset)] px-3.5 py-2.5">
               <div className="min-w-0 flex-1">
-                <p className="text-xs font-bold text-emerald-900 dark:text-emerald-200">
+                <p className="font-mono text-xs font-bold text-[var(--text-primary)]">
                   辨識完成（共 {editableItems.length} 項）
                 </p>
                 {analysisResult.summary && (
-                  <p className="mt-0.5 text-xs text-emerald-800/90 dark:text-emerald-300/90">
+                  <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
                     {analysisResult.summary}
                   </p>
                 )}
@@ -875,7 +885,7 @@ export function PhotoFoodModal({
                 type="button"
                 disabled={isAnalyzing}
                 onClick={handleAnalyzePhoto}
-                className="inline-flex min-h-9 shrink-0 items-center gap-1 rounded-lg border border-emerald-300 bg-white px-2.5 py-1 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 disabled:opacity-50 dark:border-emerald-800 dark:bg-slate-900 dark:text-emerald-300"
+                className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-[5px] border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-1.5 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-muted)] disabled:opacity-45"
               >
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>重新辨識</span>
@@ -884,19 +894,19 @@ export function PhotoFoodModal({
 
             {/* Target Meal Type Selector */}
             <fieldset className="space-y-2">
-              <legend className="text-xs font-semibold text-slate-600 dark:text-slate-400">
-                加入至餐別
+              <legend className="font-mono text-[11px] font-semibold tracking-widest text-[var(--text-secondary)] uppercase">
+                TARGET MEAL // 加入至餐別
               </legend>
               <div className="grid grid-cols-4 gap-2">
-                {(Object.keys(MEAL_LABELS) as MealType[]).map((type) => {
+                {MEAL_OPTIONS.map(({ type, index, label }) => {
                   const checked = mealType === type;
                   return (
                     <label
                       key={type}
-                      className={`flex min-h-11 cursor-pointer items-center justify-center rounded-xl border px-2 py-2 text-sm font-semibold transition-colors ${
+                      className={`flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-[5px] border px-2 py-2 text-sm font-semibold transition-colors ${
                         checked
-                          ? 'border-emerald-600 bg-emerald-50 text-emerald-800 dark:border-emerald-400 dark:bg-emerald-950/60 dark:text-emerald-300'
-                          : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
+                          ? 'border-[var(--border-strong)] bg-[var(--bg-inset)] text-[var(--text-primary)]'
+                          : 'border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:bg-[var(--bg-muted)] hover:text-[var(--text-primary)]'
                       }`}
                     >
                       <input
@@ -907,7 +917,17 @@ export function PhotoFoodModal({
                         onChange={() => setMealType(type)}
                         className="sr-only"
                       />
-                      <span>{MEAL_LABELS[type]}</span>
+                      <span
+                        aria-hidden="true"
+                        className={`inline-flex h-5 w-5 shrink-0 items-center justify-center font-mono text-[10px] tabular-nums ${
+                          checked
+                            ? 'rounded-full border border-[var(--accent-alert)] font-bold text-[var(--accent-alert)]'
+                            : 'font-medium text-[var(--text-secondary)]'
+                        }`}
+                      >
+                        {index}
+                      </span>
+                      <span>{label}</span>
                     </label>
                   );
                 })}
@@ -916,18 +936,18 @@ export function PhotoFoodModal({
 
             {/* Label Mode Quick Package Toggle */}
             {perPackageServings !== null && (
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800/60">
-                <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-[5px] border border-[var(--border-subtle)] bg-[var(--bg-muted)] p-3">
+                <span className="font-mono text-xs font-semibold tabular-nums text-[var(--text-primary)]">
                   包裝總份數：約 {perPackageServings} 份
                 </span>
                 <div className="flex flex-wrap gap-1.5">
                   <button
                     type="button"
                     onClick={() => handlePackagePortionToggle(1)}
-                    className={`min-h-9 rounded-lg border px-3 py-1 text-xs font-semibold ${
+                    className={`min-h-11 rounded-[5px] border px-3 py-1 font-mono text-xs font-semibold ${
                       isSingleServingSelected
-                        ? 'border-emerald-600 bg-emerald-600 text-white dark:border-emerald-400 dark:bg-emerald-500 dark:text-slate-950'
-                        : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200'
+                        ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-primary-text)]'
+                        : 'border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-primary)] hover:bg-[var(--bg-inset)]'
                     }`}
                   >
                     吃 1 份
@@ -935,10 +955,10 @@ export function PhotoFoodModal({
                   <button
                     type="button"
                     onClick={() => handlePackagePortionToggle(perPackageServings)}
-                    className={`min-h-9 rounded-lg border px-3 py-1 text-xs font-semibold ${
+                    className={`min-h-11 rounded-[5px] border px-3 py-1 font-mono text-xs font-semibold ${
                       isWholePackageSelected
-                        ? 'border-emerald-600 bg-emerald-600 text-white dark:border-emerald-400 dark:bg-emerald-500 dark:text-slate-950'
-                        : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200'
+                        ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-primary-text)]'
+                        : 'border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-primary)] hover:bg-[var(--bg-inset)]'
                     }`}
                   >
                     吃整包（{perPackageServings} 份）
@@ -954,14 +974,14 @@ export function PhotoFoodModal({
                 return (
                   <li
                     key={item.id}
-                    className={`space-y-3 rounded-2xl border p-3.5 transition-opacity ${
+                    className={`space-y-3 rounded-[5px] border p-3.5 transition-opacity ${
                       item.included
-                        ? 'border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800/50'
-                        : 'border-slate-200/70 bg-slate-50/60 opacity-60 dark:border-slate-800 dark:bg-slate-900/60'
+                        ? 'border-[var(--border-subtle)] bg-[var(--bg-muted)]'
+                        : 'border-[var(--border-subtle)] bg-[var(--bg-muted)] opacity-55'
                     }`}
                   >
                     <div className="flex items-start gap-2.5">
-                      <label className="mt-1 flex cursor-pointer items-center">
+                      <label className="mt-1 flex min-h-11 min-w-8 cursor-pointer items-start justify-center pt-1">
                         <input
                           type="checkbox"
                           checked={item.included}
@@ -972,19 +992,19 @@ export function PhotoFoodModal({
                             }))
                           }
                           aria-label={`勾選加入 ${item.name || '食物'}`}
-                          className="h-5 w-5 rounded border-slate-300 accent-emerald-600 dark:border-slate-600 dark:accent-emerald-400"
+                          className="h-5 w-5 rounded-[5px] border-[var(--border-subtle)] accent-[var(--accent-indigo)]"
                         />
                       </label>
 
-                      <div className="min-w-0 flex-1 space-y-2">
+                      <div className="min-w-0 flex-1 space-y-2.5">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <span
-                            className={`rounded-md px-2 py-0.5 text-[11px] font-semibold ${confidenceMeta.badgeClass}`}
+                            className={`rounded-[5px] px-2 py-0.5 font-mono text-[11px] font-semibold ${confidenceMeta.badgeClass}`}
                           >
                             {confidenceMeta.label}
                           </span>
                           {item.note && (
-                            <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                            <span className="text-[11px] text-[var(--text-secondary)]">
                               {item.note}
                             </span>
                           )}
@@ -994,7 +1014,7 @@ export function PhotoFoodModal({
                           <div>
                             <label
                               htmlFor={`item-name-${item.id}`}
-                              className="mb-1 block text-[11px] font-semibold text-slate-600 dark:text-slate-400"
+                              className="mb-1 block text-[11px] font-semibold text-[var(--text-secondary)]"
                             >
                               食物名稱
                             </label>
@@ -1008,14 +1028,14 @@ export function PhotoFoodModal({
                                   name: e.target.value,
                                 }))
                               }
-                              className="min-h-10 w-full rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-base font-medium sm:text-sm dark:border-slate-700 dark:bg-slate-900"
+                              className={itemInputClass}
                             />
                           </div>
 
                           <div>
                             <label
                               htmlFor={`item-serving-label-${item.id}`}
-                              className="mb-1 block text-[11px] font-semibold text-slate-600 dark:text-slate-400"
+                              className="mb-1 block text-[11px] font-semibold text-[var(--text-secondary)]"
                             >
                               份量單位
                             </label>
@@ -1029,14 +1049,14 @@ export function PhotoFoodModal({
                                   servingLabel: e.target.value,
                                 }))
                               }
-                              className="min-h-10 w-full rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-base sm:text-sm dark:border-slate-700 dark:bg-slate-900"
+                              className={itemInputClass}
                             />
                           </div>
                         </div>
 
                         {/* Servings Chips & Decimal Input */}
                         <div className="space-y-1.5">
-                          <span className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400">
+                          <span className="block text-[11px] font-semibold text-[var(--text-secondary)]">
                             食用份數
                           </span>
                           <div className="flex flex-wrap items-center gap-1.5">
@@ -1051,10 +1071,10 @@ export function PhotoFoodModal({
                                       applyServingsToItem(prev, preset),
                                     )
                                   }
-                                  className={`min-h-9 rounded-lg border px-2.5 py-1 text-xs font-semibold tabular-nums ${
+                                  className={`min-h-11 rounded-[5px] border px-2.5 py-1 font-mono text-xs font-semibold tabular-nums ${
                                     active
-                                      ? 'border-emerald-600 bg-emerald-600 text-white dark:border-emerald-400 dark:bg-emerald-500 dark:text-slate-950'
-                                      : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200'
+                                      ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-primary-text)]'
+                                      : 'border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-primary)] hover:bg-[var(--bg-inset)]'
                                   }`}
                                 >
                                   {preset} 份
@@ -1099,7 +1119,7 @@ export function PhotoFoodModal({
                                   return prev;
                                 })
                               }
-                              className="min-h-9 w-20 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-right text-base font-semibold tabular-nums sm:text-sm dark:border-slate-700 dark:bg-slate-900"
+                              className="min-h-11 w-20 rounded-[5px] border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2.5 py-1 text-right font-mono text-base font-semibold tabular-nums text-[var(--text-primary)] sm:text-sm"
                             />
                           </div>
                         </div>
@@ -1109,7 +1129,7 @@ export function PhotoFoodModal({
                           <div>
                             <label
                               htmlFor={`item-cal-${item.id}`}
-                              className="mb-1 block text-[11px] font-semibold text-slate-600 dark:text-slate-400"
+                              className="mb-1 block text-[11px] font-semibold text-[var(--text-secondary)]"
                             >
                               熱量 (kcal)
                             </label>
@@ -1133,14 +1153,14 @@ export function PhotoFoodModal({
                                       : prev.baseCaloriesPerServing,
                                 }));
                               }}
-                              className="min-h-10 w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-base font-semibold tabular-nums sm:text-sm dark:border-slate-700 dark:bg-slate-900"
+                              className={`${itemInputClass} font-mono tabular-nums`}
                             />
                           </div>
 
                           <div>
                             <label
                               htmlFor={`item-protein-${item.id}`}
-                              className="mb-1 block text-[11px] font-semibold text-slate-600 dark:text-slate-400"
+                              className="mb-1 block text-[11px] font-semibold text-[var(--text-secondary)]"
                             >
                               蛋白質 (g)
                             </label>
@@ -1164,14 +1184,14 @@ export function PhotoFoodModal({
                                       : prev.baseProteinPerServing,
                                 }));
                               }}
-                              className="min-h-10 w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-base font-semibold tabular-nums sm:text-sm dark:border-slate-700 dark:bg-slate-900"
+                              className={`${itemInputClass} font-mono tabular-nums`}
                             />
                           </div>
 
                           <div>
                             <label
                               htmlFor={`item-carbs-${item.id}`}
-                              className="mb-1 block text-[11px] font-semibold text-slate-600 dark:text-slate-400"
+                              className="mb-1 block text-[11px] font-semibold text-[var(--text-secondary)]"
                             >
                               碳水 (g)
                             </label>
@@ -1195,14 +1215,14 @@ export function PhotoFoodModal({
                                       : prev.baseCarbsPerServing,
                                 }));
                               }}
-                              className="min-h-10 w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-base font-semibold tabular-nums sm:text-sm dark:border-slate-700 dark:bg-slate-900"
+                              className={`${itemInputClass} font-mono tabular-nums`}
                             />
                           </div>
 
                           <div>
                             <label
                               htmlFor={`item-fat-${item.id}`}
-                              className="mb-1 block text-[11px] font-semibold text-slate-600 dark:text-slate-400"
+                              className="mb-1 block text-[11px] font-semibold text-[var(--text-secondary)]"
                             >
                               脂肪 (g)
                             </label>
@@ -1226,7 +1246,7 @@ export function PhotoFoodModal({
                                       : prev.baseFatPerServing,
                                 }));
                               }}
-                              className="min-h-10 w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-base font-semibold tabular-nums sm:text-sm dark:border-slate-700 dark:bg-slate-900"
+                              className={`${itemInputClass} font-mono tabular-nums`}
                             />
                           </div>
                         </div>
@@ -1240,85 +1260,85 @@ export function PhotoFoodModal({
             {/* Save as Custom Food Option */}
             <label
               htmlFor={saveCustomCheckboxId}
-              className="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-800 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200"
+              className="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-[5px] border border-[var(--border-subtle)] bg-[var(--bg-muted)] px-3.5 py-2.5 text-sm font-medium text-[var(--text-primary)]"
             >
               <input
                 id={saveCustomCheckboxId}
                 type="checkbox"
                 checked={saveAsCustomFood}
                 onChange={(e) => setSaveAsCustomFood(e.target.checked)}
-                className="h-4 w-4 rounded border-slate-300 accent-emerald-600 dark:border-slate-600 dark:accent-emerald-400"
+                className="h-4 w-4 rounded-[5px] border-[var(--border-subtle)] accent-[var(--accent-indigo)]"
               />
               <span>同時存為自訂食物（方便日後在食物庫快速重複加入）</span>
             </label>
 
             {/* Live Impact Preview Bar */}
-            <div className="space-y-2 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-3.5 dark:border-emerald-900/60 dark:bg-emerald-950/40">
+            <div className="space-y-2 rounded-[5px] border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-3.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs font-bold text-emerald-900 dark:text-emerald-200">
+                <span className="font-mono text-xs font-bold text-[var(--text-primary)]">
                   本次加入合計（已選 {selectedItems.length} 項）
                 </span>
-                <span className="text-sm font-extrabold tabular-nums text-emerald-800 dark:text-emerald-300">
+                <span className="font-mono text-sm font-bold tabular-nums text-[var(--text-primary)]">
                   +{pendingTotals.calories.toLocaleString()} kcal
-                  <span className="ml-2 text-xs font-semibold">
+                  <span className="ml-2 text-xs font-semibold text-[var(--text-secondary)]">
                     P +{pendingTotals.protein}g / C +{pendingTotals.carbs}g / F +
                     {pendingTotals.fat}g
                   </span>
                 </span>
               </div>
 
-              <div className="grid grid-cols-2 gap-2 border-t border-emerald-200/80 pt-2 text-xs tabular-nums sm:grid-cols-4 dark:border-emerald-900/50">
+              <div className="grid grid-cols-2 gap-2 border-t border-[var(--border-subtle)] pt-2 font-mono text-xs tabular-nums sm:grid-cols-4">
                 <div>
-                  <span className="block text-[11px] text-slate-600 dark:text-slate-400">
+                  <span className="block text-[11px] text-[var(--text-secondary)]">
                     加入後熱量
                   </span>
                   <span
                     className={`font-bold ${
                       remainingAfterAdd.calories < 0
-                        ? 'text-rose-600 dark:text-rose-400'
-                        : 'text-emerald-800 dark:text-emerald-300'
+                        ? 'text-[var(--accent-alert)]'
+                        : 'text-[var(--text-primary)]'
                     }`}
                   >
                     {formatRemainingText(remainingAfterAdd.calories, 'kcal')}
                   </span>
                 </div>
                 <div>
-                  <span className="block text-[11px] text-slate-600 dark:text-slate-400">
+                  <span className="block text-[11px] text-[var(--text-secondary)]">
                     加入後蛋白質
                   </span>
                   <span
                     className={`font-bold ${
                       remainingAfterAdd.protein < 0
-                        ? 'text-rose-600 dark:text-rose-400'
-                        : 'text-slate-800 dark:text-slate-200'
+                        ? 'text-[var(--accent-alert)]'
+                        : 'text-[var(--text-primary)]'
                     }`}
                   >
                     {formatRemainingText(remainingAfterAdd.protein, 'g')}
                   </span>
                 </div>
                 <div>
-                  <span className="block text-[11px] text-slate-600 dark:text-slate-400">
+                  <span className="block text-[11px] text-[var(--text-secondary)]">
                     加入後碳水
                   </span>
                   <span
                     className={`font-bold ${
                       remainingAfterAdd.carbs < 0
-                        ? 'text-rose-600 dark:text-rose-400'
-                        : 'text-slate-800 dark:text-slate-200'
+                        ? 'text-[var(--accent-alert)]'
+                        : 'text-[var(--text-primary)]'
                     }`}
                   >
                     {formatRemainingText(remainingAfterAdd.carbs, 'g')}
                   </span>
                 </div>
                 <div>
-                  <span className="block text-[11px] text-slate-600 dark:text-slate-400">
+                  <span className="block text-[11px] text-[var(--text-secondary)]">
                     加入後脂肪
                   </span>
                   <span
                     className={`font-bold ${
                       remainingAfterAdd.fat < 0
-                        ? 'text-rose-600 dark:text-rose-400'
-                        : 'text-slate-800 dark:text-slate-200'
+                        ? 'text-[var(--accent-alert)]'
+                        : 'text-[var(--text-primary)]'
                     }`}
                   >
                     {formatRemainingText(remainingAfterAdd.fat, 'g')}
@@ -1331,13 +1351,13 @@ export function PhotoFoodModal({
       </div>
 
       {/* Sticky Footer */}
-      <div className="sticky bottom-0 z-10 border-t border-slate-200 bg-white/95 px-4 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom))] backdrop-blur-xs sm:px-5 dark:border-slate-800 dark:bg-slate-900/95">
+      <div className="sticky bottom-0 z-10 border-t border-[var(--border-subtle)] bg-[var(--bg-card)]/95 px-4 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom))] backdrop-blur-xs sm:px-5">
         {editableItems.length > 0 ? (
           <div className="flex flex-wrap items-center justify-between gap-2.5">
             <button
               type="button"
               onClick={handleRequestClose}
-              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+              className="inline-flex min-h-11 items-center justify-center rounded-[5px] border border-[var(--border-subtle)] bg-[var(--bg-card)] px-4 py-2 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-inset)]"
             >
               取消
             </button>
@@ -1346,7 +1366,7 @@ export function PhotoFoodModal({
               type="button"
               disabled={selectedItems.length === 0}
               onClick={handleSubmitEntries}
-              className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow-xs hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 sm:flex-none dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
+              className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-[5px] bg-[var(--accent-primary)] px-4 py-2 font-mono text-sm font-semibold text-[var(--accent-primary-text)] hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-indigo)] sm:flex-none"
             >
               <Check className="h-4 w-4" aria-hidden="true" />
               <span>
@@ -1360,7 +1380,7 @@ export function PhotoFoodModal({
             <button
               type="button"
               onClick={handleRequestClose}
-              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+              className="inline-flex min-h-11 items-center justify-center rounded-[5px] border border-[var(--border-subtle)] bg-[var(--bg-card)] px-4 py-2 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-inset)]"
             >
               關閉
             </button>
@@ -1370,7 +1390,7 @@ export function PhotoFoodModal({
                 type="button"
                 disabled={isAnalyzing || !isApiKeyReady}
                 onClick={handleAnalyzePhoto}
-                className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow-xs hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
+                className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-[5px] bg-[var(--accent-primary)] px-4 py-2 text-sm font-semibold text-[var(--accent-primary-text)] hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-45 sm:flex-none"
               >
                 {isAnalyzing ? (
                   <>
@@ -1385,7 +1405,7 @@ export function PhotoFoodModal({
                 )}
               </button>
             ) : (
-              <span className="text-xs text-slate-500 dark:text-slate-400">
+              <span className="text-xs text-[var(--text-secondary)]">
                 請先拍照或從相簿選擇照片
               </span>
             )}

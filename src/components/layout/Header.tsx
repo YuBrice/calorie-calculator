@@ -1,4 +1,4 @@
-import { Flame, Moon, Sun } from 'lucide-react';
+import { Moon, Sun } from 'lucide-react';
 import type { NutritionTargets } from '../../types';
 import type { ResolvedTheme, ThemePreference } from '../../hooks/useTheme';
 
@@ -20,52 +20,58 @@ export function Header({
   onToggleTheme,
 }: HeaderProps) {
   const isDark = theme === 'dark';
-  const nextThemeLabel = isDark ? '切換為淺色模式' : '切換為深色模式';
+  const nextThemeLabel = isDark ? '切換為手塗米白模式' : '切換為純黑模式';
   const preferenceHint =
     themePreference === 'system'
       ? `跟隨系統（目前${isDark ? '深色' : '淺色'}）`
       : isDark
-        ? '已固定為深色模式'
-        : '已固定為淺色模式';
+        ? '已固定為純黑模式'
+        : '已固定為手塗米白模式';
 
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/85 backdrop-blur-md dark:border-slate-800/80 dark:bg-slate-900/85">
+    <header className="sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[#F3EDE2]/92 backdrop-blur-md dark:bg-[#000000]/95">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
         <div className="flex min-w-0 items-center gap-3">
           <div
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-sm shadow-emerald-600/20 dark:bg-emerald-500 dark:text-slate-950"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-card)] font-mono text-sm font-semibold text-[var(--text-primary)]"
             aria-hidden="true"
           >
-            <Flame className="h-5 w-5" />
+            C
           </div>
           <div className="min-w-0">
-            <h1 className="truncate text-base font-bold tracking-tight text-slate-900 sm:text-lg dark:text-slate-50">
-              個人熱量與營養計算器
-            </h1>
-            <div className="flex flex-wrap items-center gap-1.5">
-              <p className="truncate text-xs text-slate-600 dark:text-slate-400">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="truncate text-base font-semibold tracking-tight text-[var(--text-primary)] sm:text-lg">
+                個人熱量與營養計算器
+              </h1>
+              <span className="hidden rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-inset)] px-1.5 py-0.5 font-mono text-[10px] font-medium tracking-wider text-[var(--accent-cyan)] sm:inline-flex">
+                LIVE_LAYER
+              </span>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="truncate text-xs text-[var(--text-secondary)]">
                 {profileName.trim() ? `${profileName.trim()} 的飲食管理` : '每日飲食與體態追蹤'}
               </p>
               {isBirthdayToday && (
-                <span className="inline-flex shrink-0 items-center rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-900 dark:border-amber-700/70 dark:bg-amber-950/60 dark:text-amber-200">
-                  🎂 生日快樂
+                <span className="inline-flex shrink-0 items-center rounded-[4px] border border-[var(--accent-cyan)]/40 bg-[var(--bg-inset)] px-2 py-0.5 font-mono text-[11px] font-medium tracking-wider text-[var(--accent-cyan)]">
+                  BIRTHDAY · 生日快樂
                 </span>
               )}
             </div>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 sm:gap-3">
-          <div className="hidden items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 md:flex dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200">
-            <span className="text-slate-500 dark:text-slate-400">每日目標</span>
-            <span className="font-semibold text-emerald-700 dark:text-emerald-400">
+        <div className="flex items-center gap-2 sm:gap-2.5">
+          <div className="hidden items-center gap-2.5 rounded-[5px] border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-1.5 font-mono text-xs tabular-nums text-[var(--text-primary)] md:flex">
+            <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent-cyan)]" aria-hidden="true" />
+            <span className="text-[var(--text-secondary)]">每日目標</span>
+            <span className="font-semibold">
               {targets.dailyCalories.toLocaleString()} kcal
             </span>
-            <span className="text-slate-300 dark:text-slate-600" aria-hidden="true">
-              |
+            <span className="text-[var(--border-strong)]" aria-hidden="true">
+              /
             </span>
-            <span className="text-slate-500 dark:text-slate-400">TDEE</span>
-            <span>{targets.tdee.toLocaleString()}</span>
+            <span className="text-[var(--text-secondary)]">TDEE</span>
+            <span className="font-semibold">{targets.tdee.toLocaleString()}</span>
           </div>
 
           <button
@@ -74,17 +80,17 @@ export function Header({
             aria-label={nextThemeLabel}
             aria-pressed={isDark}
             title={`${nextThemeLabel}（${preferenceHint}）`}
-            className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-xs hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 dark:focus-visible:outline-emerald-400"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-[5px] border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-indigo)]"
           >
             {isDark ? (
               <>
-                <Sun className="h-4 w-4 text-amber-400" aria-hidden="true" />
-                <span className="hidden sm:inline">淺色</span>
+                <Sun className="h-3.5 w-3.5 shrink-0 text-[var(--text-secondary)]" aria-hidden="true" />
+                <span className="hidden sm:inline">手塗米白</span>
               </>
             ) : (
               <>
-                <Moon className="h-4 w-4 text-slate-600" aria-hidden="true" />
-                <span className="hidden sm:inline">深色</span>
+                <Moon className="h-3.5 w-3.5 shrink-0 text-[var(--text-secondary)]" aria-hidden="true" />
+                <span className="hidden sm:inline">純黑模式</span>
               </>
             )}
           </button>

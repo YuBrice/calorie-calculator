@@ -1,12 +1,4 @@
-import {
-  CalendarCheck2,
-  ChevronLeft,
-  ChevronRight,
-  Flame,
-  Scale,
-  TrendingDown,
-  TrendingUp,
-} from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { GoalType, NutritionTargets, WeeklySummary } from '../../types';
 
 interface WeeklyBalanceViewProps {
@@ -28,16 +20,32 @@ function isBulkGoal(goalType: GoalType): boolean {
   return goalType === 'bulk_mild' || goalType === 'bulk_standard';
 }
 
+function isOffGoalDay(
+  intake: number,
+  target: number,
+  tdee: number,
+  goalType: GoalType,
+): boolean {
+  if (isCutGoal(goalType)) {
+    return intake > target || intake > tdee;
+  }
+  if (isBulkGoal(goalType)) {
+    return intake < target;
+  }
+  return intake > tdee || Math.abs(intake - target) > target * 0.05;
+}
+
 function getGoalInterpretation(
   summary: WeeklySummary,
   goalType: GoalType,
-): { title: string; detail: string; toneClass: string } {
+): { title: string; detail: string; isAlert: boolean; code: string } {
   if (summary.loggedDays === 0) {
     return {
       title: '本週尚無飲食紀錄',
-      detail: '只要開始記錄任一天的餐點，這裡就會自動統計每週熱量盈虧與預估體重趨勢。',
-      toneClass:
-        'border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-300',
+      detail:
+        '只要開始記錄任一天的餐點，這裡就會自動統計每週熱量盈虧與預估體重趨勢。',
+      isAlert: false,
+      code: 'STANDBY',
     };
   }
 
@@ -48,9 +56,9 @@ function getGoalInterpretation(
     if (balance < -200) {
       return {
         title: `減脂進度良好：累積赤字 ${absBalance.toLocaleString()} kcal`,
-        detail: `已紀錄的 ${summary.loggedDays} 天平均維持熱量赤字，預估本週體重趨勢為 ${summary.estimatedWeightChangeKg} kg。請持續確保蛋白質與充足睡眠！`,
-        toneClass:
-          'border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-800/70 dark:bg-emerald-950/50 dark:text-emerald-200',
+        detail: `已紀錄的 ${summary.loggedDays} 天平均維持熱量赤字，預估本週體重趨勢為 ${summary.estimatedWeightChangeKg} kg。請持續確保蛋白質與充足睡眠。`,
+        isAlert: false,
+        code: 'ON TRACK',
       };
     }
     if (balance <= 200) {
@@ -58,16 +66,16 @@ function getGoalInterpretation(
         title: '接近維持熱量：減脂赤字較不明顯',
         detail:
           '目前累積熱量接近 TDEE 持平，若希望穩定減脂，建議檢視外食油脂或手搖飲份量，每日多製造 200–300 kcal 赤字。',
-        toneClass:
-          'border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-800/70 dark:bg-amber-950/50 dark:text-amber-200',
+        isAlert: true,
+        code: 'DEVIATION',
       };
     }
     return {
       title: `減脂期出現熱量盈餘 (+${absBalance.toLocaleString()} kcal)`,
       detail:
         '本週已紀錄日的總攝取高於 TDEE，建議隔日多安排原型食物、增加日常步行量，不需過度節食補償。',
-      toneClass:
-        'border-rose-200 bg-rose-50 text-rose-900 dark:border-rose-800/70 dark:bg-rose-950/50 dark:text-rose-200',
+      isAlert: true,
+      code: 'OFF GOAL',
     };
   }
 
@@ -77,8 +85,8 @@ function getGoalInterpretation(
         title: `增肌節奏穩定：累積盈餘 +${absBalance.toLocaleString()} kcal`,
         detail:
           '熱量盈餘落在適度區間，搭配規律阻力訓練可支持肌肉合成，同時避免過多體脂堆積。',
-        toneClass:
-          'border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-800/70 dark:bg-emerald-950/50 dark:text-emerald-200',
+        isAlert: false,
+        code: 'ON TRACK',
       };
     }
     if (balance < 0) {
@@ -86,26 +94,25 @@ function getGoalInterpretation(
         title: `增肌期出現熱量赤字 (-${absBalance.toLocaleString()} kcal)`,
         detail:
           '目前攝取低於 TDEE，可能影響肌肉增長與訓練恢復，建議在訓練後補充碳水與優質蛋白。',
-        toneClass:
-          'border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-800/70 dark:bg-amber-950/50 dark:text-amber-200',
+        isAlert: true,
+        code: 'DEFICIT',
       };
     }
     return {
       title: `熱量盈餘偏高 (+${absBalance.toLocaleString()} kcal)`,
       detail:
         '盈餘幅度較大，若發現體重增加速度超過預期，可微調每日目標約 -150 kcal 以維持乾淨增肌。',
-      toneClass:
-        'border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-800/70 dark:bg-amber-950/50 dark:text-amber-200',
+      isAlert: true,
+      code: 'SURPLUS',
     };
   }
 
-  // Maintain or custom goal
   if (absBalance <= 500) {
     return {
       title: '熱量平衡表現穩定',
       detail: `已紀錄 ${summary.loggedDays} 天的總攝取與 TDEE 相當接近（差額 ${balance >= 0 ? `+${balance}` : balance} kcal），適合長期維持目前體態。`,
-      toneClass:
-        'border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-800/70 dark:bg-emerald-950/50 dark:text-emerald-200',
+      isAlert: false,
+      code: 'BALANCED',
     };
   }
 
@@ -115,29 +122,29 @@ function getGoalInterpretation(
         ? `本週累積熱量盈餘 +${absBalance.toLocaleString()} kcal`
         : `本週累積熱量赤字 -${absBalance.toLocaleString()} kcal`,
     detail: `相較個人設定目標的累積差額為 ${summary.weeklyBalanceVsTarget >= 0 ? `+${summary.weeklyBalanceVsTarget}` : summary.weeklyBalanceVsTarget} kcal，可依下一週精神與體態微調飲食。`,
-    toneClass:
-      'border-sky-200 bg-sky-50 text-sky-900 dark:border-sky-800/70 dark:bg-sky-950/50 dark:text-sky-200',
+    isAlert: true,
+    code: 'VARIANCE',
   };
 }
 
 function getBalanceToneClasses(balance: number, goalType: GoalType): string {
   if (balance === 0) {
-    return 'text-slate-800 dark:text-slate-100';
+    return 'text-[var(--text-primary)]';
   }
   const isSurplus = balance > 0;
   if (isCutGoal(goalType)) {
     return isSurplus
-      ? 'text-rose-600 dark:text-rose-400'
-      : 'text-emerald-700 dark:text-emerald-400';
+      ? 'text-[var(--accent-alert)]'
+      : 'text-[var(--accent-cyan)]';
   }
   if (isBulkGoal(goalType)) {
     return isSurplus
-      ? 'text-emerald-700 dark:text-emerald-400'
-      : 'text-amber-700 dark:text-amber-400';
+      ? 'text-[var(--accent-cyan)]'
+      : 'text-[var(--accent-alert)]';
   }
-  return isSurplus
-    ? 'text-amber-700 dark:text-amber-400'
-    : 'text-sky-700 dark:text-sky-400';
+  return Math.abs(balance) > 500
+    ? 'text-[var(--accent-alert)]'
+    : 'text-[var(--accent-cyan)]';
 }
 
 export function WeeklyBalanceView({
@@ -161,6 +168,11 @@ export function WeeklyBalanceView({
         ? `-${Math.abs(balanceVsTdee).toLocaleString()} kcal 赤字`
         : '0 kcal 持平';
 
+  const balanceVsTargetText =
+    summary.weeklyBalanceVsTarget > 0
+      ? `+${summary.weeklyBalanceVsTarget.toLocaleString()} kcal`
+      : `${summary.weeklyBalanceVsTarget.toLocaleString()} kcal`;
+
   const weightChangeText =
     summary.estimatedWeightChangeKg > 0
       ? `+${summary.estimatedWeightChangeKg.toFixed(2)} kg`
@@ -178,28 +190,35 @@ export function WeeklyBalanceView({
 
   return (
     <div className="space-y-6">
-      {/* Header & Week Switcher */}
+      {/* Section 01: Weekly Calorie Ledger & Week Navigation */}
       <section
         aria-labelledby="weekly-summary-heading"
-        className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-6 dark:border-slate-800 dark:bg-slate-900"
+        className="romer-panel p-4 sm:p-6"
       >
-        <div className="flex flex-col gap-3 border-b border-slate-100 pb-4 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800">
+        <div className="flex flex-col gap-4 border-b border-[var(--border-subtle)] pb-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span
+                aria-hidden="true"
+                className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[var(--accent-cyan)] font-mono text-[11px] font-semibold tabular-nums text-[var(--accent-cyan)]"
+              >
+                01
+              </span>
               <h2
                 id="weekly-summary-heading"
-                className="text-lg font-bold text-slate-900 dark:text-slate-50"
+                className="text-base font-semibold tracking-tight text-[var(--text-primary)] sm:text-lg"
               >
-                每週熱量盈餘 / 赤字分析
+                每週熱量盈虧
               </h2>
               {isCurrentWeek && (
-                <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
-                  本週
+                <span className="rounded-[5px] border border-[var(--border-subtle)] bg-[var(--bg-inset)] px-2 py-0.5 font-mono text-[10px] font-semibold tracking-wider text-[var(--text-primary)] uppercase">
+                  CURRENT // 本週
                 </span>
               )}
             </div>
-            <p className="mt-0.5 text-sm text-slate-600 tabular-nums dark:text-slate-400">
-              {summary.weekStart} ～ {summary.weekEnd}（週一至週日）
+            <p className="mt-1.5 font-mono text-xs tabular-nums text-[var(--text-secondary)]">
+              {summary.weekStart} — {summary.weekEnd}（週一至週日 ·{' '}
+              {summary.loggedDays}/7 DAYS LOGGED）
             </p>
           </div>
 
@@ -207,9 +226,9 @@ export function WeeklyBalanceView({
             <button
               type="button"
               onClick={onPrevWeek}
-              className="inline-flex min-h-11 items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+              className="inline-flex min-h-11 items-center gap-1 rounded-[5px] border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-2 font-mono text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-inset)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-indigo)]"
             >
-              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+              <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
               <span>上一週</span>
             </button>
 
@@ -217,7 +236,7 @@ export function WeeklyBalanceView({
               type="button"
               onClick={onCurrentWeek}
               disabled={isCurrentWeek}
-              className="inline-flex min-h-11 items-center rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-sm font-semibold text-emerald-800 hover:bg-emerald-100 disabled:cursor-default disabled:opacity-60 dark:border-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300"
+              className="inline-flex min-h-11 items-center rounded-[5px] border border-[var(--border-strong)] bg-[var(--accent-primary)] px-3.5 py-2 font-mono text-xs font-semibold text-[var(--accent-primary-text)] hover:opacity-90 disabled:cursor-default disabled:border-[var(--border-subtle)] disabled:bg-[var(--bg-inset)] disabled:text-[var(--text-secondary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-indigo)]"
             >
               本週
             </button>
@@ -225,167 +244,221 @@ export function WeeklyBalanceView({
             <button
               type="button"
               onClick={onNextWeek}
-              className="inline-flex min-h-11 items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+              className="inline-flex min-h-11 items-center gap-1 rounded-[5px] border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-2 font-mono text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-inset)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-indigo)]"
             >
               <span>下一週</span>
-              <ChevronRight className="h-4 w-4" aria-hidden="true" />
+              <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
           </div>
         </div>
 
-        {/* 4 Summary KPI Cards */}
-        <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          {/* KPI 1: Weekly Balance vs TDEE */}
-          <div className="rounded-2xl border border-slate-200/80 bg-slate-50/80 p-4 dark:border-slate-800 dark:bg-slate-800/50">
-            <div className="flex items-center justify-between text-xs font-semibold text-slate-600 dark:text-slate-400">
-              <span>每週累積盈餘 / 赤字（vs TDEE）</span>
-              {balanceVsTdee >= 0 ? (
-                <TrendingUp className="h-4 w-4 text-amber-500" aria-hidden="true" />
-              ) : (
-                <TrendingDown className="h-4 w-4 text-emerald-500" aria-hidden="true" />
-              )}
-            </div>
+        {/* Monochrome Summary Readout Grid */}
+        <div className="mt-5 grid grid-cols-1 gap-px overflow-hidden rounded-[5px] border border-[var(--border-subtle)] bg-[var(--border-subtle)] sm:grid-cols-2 lg:grid-cols-5">
+          {/* Cell 1: Total Intake */}
+          <div className="bg-[var(--bg-muted)] p-4">
+            <p className="font-mono text-[10px] font-semibold tracking-wider text-[var(--text-secondary)] uppercase">
+              01 // 總攝取 TOTAL INTAKE
+            </p>
+            <p className="mt-2 font-mono text-xl font-bold tabular-nums text-[var(--text-primary)]">
+              {summary.totalIntake.toLocaleString()}{' '}
+              <span className="text-xs font-normal text-[var(--text-secondary)]">
+                kcal
+              </span>
+            </p>
+            <p className="mt-1 font-mono text-[11px] tabular-nums text-[var(--text-secondary)]">
+              已紀錄 {summary.loggedDays} / 7 天
+            </p>
+          </div>
+
+          {/* Cell 2: Average Daily Intake */}
+          <div className="bg-[var(--bg-muted)] p-4">
+            <p className="font-mono text-[10px] font-semibold tracking-wider text-[var(--text-secondary)] uppercase">
+              02 // 日均 AVERAGE
+            </p>
+            <p className="mt-2 font-mono text-xl font-bold tabular-nums text-[var(--text-primary)]">
+              {summary.averageIntake.toLocaleString()}{' '}
+              <span className="text-xs font-normal text-[var(--text-secondary)]">
+                kcal/日
+              </span>
+            </p>
+            <p className="mt-1 font-mono text-[11px] tabular-nums text-[var(--text-secondary)]">
+              達標（95%–105%）{summary.onTrackDays} 天
+            </p>
+          </div>
+
+          {/* Cell 3: Weekly Delta vs Target */}
+          <div className="bg-[var(--bg-muted)] p-4">
+            <p className="font-mono text-[10px] font-semibold tracking-wider text-[var(--text-secondary)] uppercase">
+              03 // 目標差額 VS TARGET
+            </p>
             <p
-              className={`mt-2 text-xl font-extrabold tabular-nums ${getBalanceToneClasses(
+              className={`mt-2 font-mono text-xl font-bold tabular-nums ${getBalanceToneClasses(
+                summary.weeklyBalanceVsTarget,
+                goalType,
+              )}`}
+            >
+              {balanceVsTargetText}
+            </p>
+            <p className="mt-1 font-mono text-[11px] tabular-nums text-[var(--text-secondary)]">
+              目標區間 {Math.round(targets.dailyCalories * 0.95).toLocaleString()}–
+              {Math.round(targets.dailyCalories * 1.05).toLocaleString()}
+            </p>
+          </div>
+
+          {/* Cell 4: Weekly Delta vs TDEE */}
+          <div className="bg-[var(--bg-muted)] p-4">
+            <p className="font-mono text-[10px] font-semibold tracking-wider text-[var(--text-secondary)] uppercase">
+              04 // 消耗盈虧 VS TDEE
+            </p>
+            <p
+              className={`mt-2 font-mono text-xl font-bold tabular-nums ${getBalanceToneClasses(
                 balanceVsTdee,
                 goalType,
               )}`}
             >
               {balanceText}
             </p>
-            <p className="mt-1 text-xs text-slate-500 tabular-nums dark:text-slate-400">
-              vs 每日目標：{summary.weeklyBalanceVsTarget >= 0 ? '+' : ''}
-              {summary.weeklyBalanceVsTarget.toLocaleString()} kcal
+            <p className="mt-1 font-mono text-[11px] tabular-nums text-[var(--text-secondary)]">
+              基準 TDEE {targets.tdee.toLocaleString()} kcal
             </p>
           </div>
 
-          {/* KPI 2: Estimated Weight Change */}
-          <div className="rounded-2xl border border-slate-200/80 bg-slate-50/80 p-4 dark:border-slate-800 dark:bg-slate-800/50">
-            <div className="flex items-center justify-between text-xs font-semibold text-slate-600 dark:text-slate-400">
-              <span>預估每週體重變化</span>
-              <Scale className="h-4 w-4 text-sky-500" aria-hidden="true" />
-            </div>
+          {/* Cell 5: Estimated Weight Change */}
+          <div className="bg-[var(--bg-muted)] p-4 sm:col-span-2 lg:col-span-1">
+            <p className="font-mono text-[10px] font-semibold tracking-wider text-[var(--text-secondary)] uppercase">
+              05 // 預估體重 EST. DELTA
+            </p>
             <p
-              className={`mt-2 text-xl font-extrabold tabular-nums ${getBalanceToneClasses(
+              className={`mt-2 font-mono text-xl font-bold tabular-nums ${getBalanceToneClasses(
                 balanceVsTdee,
                 goalType,
               )}`}
             >
               {weightChangeText}
             </p>
-            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-              以 7,700 kcal ≈ 1 kg 身體組織估算
-            </p>
-          </div>
-
-          {/* KPI 3: Average Daily Intake */}
-          <div className="rounded-2xl border border-slate-200/80 bg-slate-50/80 p-4 dark:border-slate-800 dark:bg-slate-800/50">
-            <div className="flex items-center justify-between text-xs font-semibold text-slate-600 dark:text-slate-400">
-              <span>已紀錄天數日均攝取</span>
-              <Flame className="h-4 w-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
-            </div>
-            <p className="mt-2 text-xl font-extrabold tabular-nums text-slate-900 dark:text-slate-50">
-              {summary.averageIntake.toLocaleString()} kcal/日
-            </p>
-            <p className="mt-1 text-xs text-slate-500 tabular-nums dark:text-slate-400">
-              {summary.loggedDays} / 7 天已紀錄（總計 {summary.totalIntake.toLocaleString()} kcal）
-            </p>
-          </div>
-
-          {/* KPI 4: On-Track Days */}
-          <div className="rounded-2xl border border-slate-200/80 bg-slate-50/80 p-4 dark:border-slate-800 dark:bg-slate-800/50">
-            <div className="flex items-center justify-between text-xs font-semibold text-slate-600 dark:text-slate-400">
-              <span>達標天數（95%–105%）</span>
-              <CalendarCheck2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
-            </div>
-            <p className="mt-2 text-xl font-extrabold tabular-nums text-slate-900 dark:text-slate-50">
-              {summary.onTrackDays} 天
-            </p>
-            <p className="mt-1 text-xs text-slate-500 tabular-nums dark:text-slate-400">
-              目標區間：{Math.round(targets.dailyCalories * 0.95).toLocaleString()} –{' '}
-              {Math.round(targets.dailyCalories * 1.05).toLocaleString()} kcal
+            <p className="mt-1 font-mono text-[11px] tabular-nums text-[var(--text-secondary)]">
+              以 7,700 kcal ≈ 1 kg 估算
             </p>
           </div>
         </div>
 
-        {/* Contextual Goal Interpretation Banner */}
-        <div className={`mt-4 rounded-2xl border p-4 ${interpretation.toneClass}`}>
-          <h3 className="text-sm font-bold">{interpretation.title}</h3>
-          <p className="mt-1 text-xs leading-relaxed opacity-90">
+        {/* Understated Editorial Interpretation Callout */}
+        <div
+          className={`mt-4 rounded-[5px] border p-4 ${
+            interpretation.isAlert
+              ? 'border-[var(--accent-alert)] bg-[var(--bg-card)] text-[var(--text-primary)]'
+              : 'border-[var(--border-subtle)] bg-[var(--bg-muted)] text-[var(--text-primary)]'
+          }`}
+        >
+          <div className="flex flex-wrap items-center gap-2">
+            <span
+              className={`rounded-[5px] border px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-wider uppercase ${
+                interpretation.isAlert
+                  ? 'border-[var(--accent-alert)] text-[var(--accent-alert)]'
+                  : 'border-[var(--border-subtle)] text-[var(--text-secondary)]'
+              }`}
+            >
+              {interpretation.code}
+            </span>
+            <h3 className="text-sm font-semibold">{interpretation.title}</h3>
+          </div>
+          <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-secondary)]">
             {interpretation.detail}
           </p>
         </div>
       </section>
 
-      {/* 7-Day Visual Bar Chart */}
+      {/* Section 02: 7-Day Monochrome Bar Visualization */}
       <section
         aria-labelledby="weekly-chart-heading"
-        className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-6 dark:border-slate-800 dark:bg-slate-900"
+        className="romer-panel p-4 sm:p-6"
       >
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
           <div>
-            <h3
-              id="weekly-chart-heading"
-              className="text-base font-bold text-slate-900 dark:text-slate-50"
-            >
-              週一至週日熱量攝取與盈虧對照
-            </h3>
-            <p className="text-xs text-slate-600 dark:text-slate-400">
+            <div className="flex items-center gap-2.5">
+              <span
+                aria-hidden="true"
+                className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[var(--border-subtle)] font-mono text-[11px] font-semibold tabular-nums text-[var(--text-primary)]"
+              >
+                02
+              </span>
+              <h3
+                id="weekly-chart-heading"
+                className="text-base font-semibold tracking-tight text-[var(--text-primary)]"
+              >
+                週一至週日熱量攝取與盈虧對照
+              </h3>
+            </div>
+            <p className="mt-1 text-xs text-[var(--text-secondary)]">
               比較每日實際攝取與「目標熱量」及「TDEE」基準線（點選任一天可跳轉查看當日餐點）
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-slate-600 dark:text-slate-300">
+          <div className="flex flex-wrap items-center gap-4 font-mono text-[11px] font-medium tabular-nums text-[var(--text-secondary)]">
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-xs bg-emerald-500" aria-hidden="true" />
-              目標 {targets.dailyCalories.toLocaleString()} kcal
+              <span
+                className="inline-block w-4 border-t border-dashed border-[var(--border-strong)]"
+                aria-hidden="true"
+              />
+              TARGET {targets.dailyCalories.toLocaleString()} kcal
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-xs bg-amber-500" aria-hidden="true" />
+              <span
+                className="inline-block w-4 border-t border-dotted border-[var(--accent-indigo)]"
+                aria-hidden="true"
+              />
               TDEE {targets.tdee.toLocaleString()} kcal
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span
+                className="inline-block h-2.5 w-2.5 rounded-[5px] bg-[var(--accent-alert)]"
+                aria-hidden="true"
+              />
+              偏差警戒
             </span>
           </div>
         </div>
 
         {/* Vertical 7-Day Chart */}
-        <div className="relative mt-6 rounded-2xl border border-slate-100 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-800/30">
+        <div className="relative mt-5 rounded-[5px] border border-[var(--border-subtle)] bg-[var(--bg-muted)] p-4">
           <div className="relative h-64">
-            {/* Reference Lines */}
+            {/* 1px Dashed Target Reference Line */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 z-10 border-t-2 border-dashed border-emerald-500/80"
+              className="pointer-events-none absolute inset-x-0 z-10 border-t border-dashed border-[var(--border-strong)]"
               style={{ bottom: `${targetLinePct}%` }}
             >
-              <span className="absolute -top-5 right-0 rounded bg-emerald-600 px-1.5 py-0.5 text-[10px] font-semibold text-white">
-                目標
+              <span className="absolute -top-5 right-0 rounded-[5px] bg-[var(--accent-primary)] px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums text-[var(--accent-primary-text)]">
+                目標 {targets.dailyCalories.toLocaleString()}
               </span>
             </div>
 
+            {/* 1px Dotted TDEE Reference Line */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 z-10 border-t-2 border-dotted border-amber-500/90"
+              className="pointer-events-none absolute inset-x-0 z-10 border-t border-dotted border-[var(--accent-indigo)]"
               style={{ bottom: `${tdeeLinePct}%` }}
             >
-              <span className="absolute -top-5 left-0 rounded bg-amber-500 px-1.5 py-0.5 text-[10px] font-semibold text-slate-950">
-                TDEE
+              <span className="absolute -top-5 left-0 rounded-[5px] border border-[var(--border-subtle)] bg-[var(--bg-card)] px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums text-[var(--text-primary)]">
+                TDEE {targets.tdee.toLocaleString()}
               </span>
             </div>
 
-            <div className="grid h-full grid-cols-7 items-end gap-2 sm:gap-4">
+            <div className="grid h-full grid-cols-7 items-end gap-1.5 sm:gap-4">
               {summary.days.map((day) => {
                 const heightPct = day.hasLog
                   ? Math.min(100, Math.max(4, (day.intake / maxChartScale) * 100))
                   : 0;
                 const deltaTdee = day.deltaFromTdee;
+                const offGoal =
+                  day.hasLog &&
+                  isOffGoalDay(day.intake, day.target, day.tdee, goalType);
+
                 const barColor = !day.hasLog
-                  ? 'bg-slate-200 dark:bg-slate-700'
-                  : day.intake > day.tdee
-                    ? isBulkGoal(goalType)
-                      ? 'bg-emerald-500 dark:bg-emerald-400'
-                      : 'bg-rose-500 dark:bg-rose-400'
-                    : day.intake >= day.target * 0.95 && day.intake <= day.target * 1.05
-                      ? 'bg-emerald-600 dark:bg-emerald-400'
-                      : 'bg-sky-500 dark:bg-sky-400';
+                  ? 'bg-[var(--border-subtle)]'
+                  : offGoal
+                    ? 'bg-[var(--accent-alert)]'
+                    : 'bg-[var(--accent-cyan)]';
 
                 return (
                   <button
@@ -393,27 +466,27 @@ export function WeeklyBalanceView({
                     type="button"
                     onClick={() => onJumpToDay?.(day.date)}
                     title={`${day.date} ${day.dayLabel}：${day.hasLog ? `${day.intake} kcal` : '未紀錄'}`}
-                    className="group flex h-full flex-col items-center justify-end rounded-lg p-1 hover:bg-white/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 dark:hover:bg-slate-800/70"
+                    className="group flex h-full min-h-11 flex-col items-center justify-end rounded-[5px] p-1 hover:bg-[var(--bg-inset)]/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-indigo)]/80"
                   >
-                    <span className="mb-1 text-[10px] font-semibold tabular-nums text-slate-600 dark:text-slate-300">
+                    <span className="mb-1 font-mono text-[10px] font-semibold tabular-nums text-[var(--text-primary)]">
                       {day.hasLog ? day.intake : '—'}
                     </span>
-                    <div className="flex h-[82%] w-full max-w-10 items-end justify-center rounded-t-lg bg-slate-200/60 dark:bg-slate-700/40">
+                    <div className="flex h-[80%] w-full max-w-10 items-end justify-center rounded-[5px] bg-[var(--bg-inset)]">
                       <div
-                        className={`w-full rounded-t-lg transition-all duration-500 ${barColor}`}
+                        className={`w-full rounded-[5px] transition-all duration-300 ${barColor}`}
                         style={{ height: `${heightPct}%` }}
                       />
                     </div>
-                    <span className="mt-2 text-xs font-bold text-slate-800 dark:text-slate-200">
+                    <span className="mt-2 text-xs font-semibold text-[var(--text-primary)]">
                       {day.dayLabel}
                     </span>
                     <span
-                      className={`mt-0.5 text-[10px] font-semibold tabular-nums ${
+                      className={`mt-0.5 font-mono text-[10px] font-medium tabular-nums ${
                         !day.hasLog
-                          ? 'text-slate-400'
-                          : deltaTdee > 0
-                            ? 'text-rose-600 dark:text-rose-400'
-                            : 'text-emerald-700 dark:text-emerald-400'
+                          ? 'text-[var(--text-secondary)]'
+                          : offGoal
+                            ? 'text-[var(--accent-alert)]'
+                            : 'text-[var(--text-secondary)]'
                       }`}
                     >
                       {!day.hasLog
@@ -429,36 +502,46 @@ export function WeeklyBalanceView({
           </div>
         </div>
 
-        {/* Daily Breakdown Table / Cards */}
+        {/* Daily Breakdown Ledger Grid */}
         <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-7">
           {summary.days.map((day) => {
             const deltaTarget = day.deltaFromTarget;
             const deltaTdee = day.deltaFromTdee;
+            const offGoal =
+              day.hasLog &&
+              isOffGoalDay(day.intake, day.target, day.tdee, goalType);
+
             return (
               <button
                 key={day.date}
                 type="button"
                 onClick={() => onJumpToDay?.(day.date)}
-                className="flex items-center justify-between rounded-xl border border-slate-200/80 bg-white px-3 py-2.5 text-left hover:border-emerald-400 hover:bg-emerald-50/30 sm:flex-col sm:items-start sm:gap-1 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-emerald-500/60 dark:hover:bg-slate-800/60"
+                className="flex min-h-11 items-center justify-between rounded-[5px] border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-2.5 text-left hover:border-[var(--border-strong)] hover:bg-[var(--bg-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-indigo)] sm:flex-col sm:items-start sm:gap-1"
               >
                 <div>
-                  <span className="text-xs font-bold text-slate-900 dark:text-slate-100">
+                  <span className="text-xs font-semibold text-[var(--text-primary)]">
                     {day.dayLabel}
                   </span>
-                  <span className="ml-1.5 text-[11px] tabular-nums text-slate-500 sm:ml-0 sm:block dark:text-slate-400">
+                  <span className="ml-1.5 font-mono text-[11px] tabular-nums text-[var(--text-secondary)] sm:ml-0 sm:block">
                     {day.date.slice(5)}
                   </span>
                 </div>
                 <div className="text-right sm:text-left">
-                  <p className="text-xs font-bold tabular-nums text-slate-800 dark:text-slate-100">
+                  <p
+                    className={`font-mono text-xs font-semibold tabular-nums ${
+                      offGoal
+                        ? 'text-[var(--accent-alert)]'
+                        : 'text-[var(--text-primary)]'
+                    }`}
+                  >
                     {day.hasLog ? `${day.intake.toLocaleString()} kcal` : '未紀錄'}
                   </p>
-                  <p className="text-[11px] tabular-nums text-slate-500 dark:text-slate-400">
+                  <p className="font-mono text-[10px] tabular-nums text-[var(--text-secondary)]">
                     {day.hasLog
                       ? `TDEE ${deltaTdee >= 0 ? `+${deltaTdee}` : deltaTdee} / 目標 ${
                           deltaTarget >= 0 ? `+${deltaTarget}` : deltaTarget
                         }`
-                      : '點擊前往補記'}
+                      : '點擊補記'}
                   </p>
                 </div>
               </button>
